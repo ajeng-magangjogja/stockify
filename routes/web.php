@@ -204,3 +204,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil', [ProfilController::class, 'update'])
         ->name('profil.update');
 });
+// Pemeriksaan sementara database online
+Route::get('/cek-tabel-stockify', function () {
+    try {
+        return \Illuminate\Support\Facades\Schema::hasTable('users')
+            ? 'TABEL USERS ADA'
+            : 'TABEL USERS BELUM ADA';
+    } catch (\Exception $e) {
+        return 'KONEKSI DATABASE BERMASALAH';
+    }
+});
