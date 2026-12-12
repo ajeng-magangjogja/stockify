@@ -88,7 +88,7 @@
 </head>
 
 <body>
-
+@include('partials.akses-alert')
 <main class="main">
 
     <h1>Tambah Supplier</h1>

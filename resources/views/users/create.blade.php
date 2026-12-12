@@ -110,7 +110,7 @@
 </head>
 
 <body>
-
+@include('partials.akses-alert')
     <div class="main-content">
 
         <h2>Tambah Pengguna</h2>

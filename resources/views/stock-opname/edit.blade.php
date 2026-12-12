@@ -73,7 +73,7 @@
 </head>
 
 <body>
-
+    @include('partials.akses-alert')
 <div class="container">
 
     <h2>Kelola Stock Opname</h2>

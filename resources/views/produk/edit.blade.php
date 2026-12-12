@@ -86,7 +86,7 @@
 </head>
 
 <body>
-
+    @include('partials.akses-alert')
 <main class="main">
 
     <a href="{{ route('produk.index') }}" class="back">

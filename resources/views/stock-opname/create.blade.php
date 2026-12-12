@@ -105,7 +105,7 @@
 </head>
 
 <body>
-
+    @include('partials.akses-alert')
     <div class="content">
 
         <h1>Tambah Stock Opname</h1>

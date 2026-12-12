@@ -54,7 +54,7 @@
 </head>
 
 <body>
-
+    @include('partials.akses-alert')
 <div class="container">
 
     <h2>Edit Kategori</h2>

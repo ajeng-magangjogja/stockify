@@ -157,7 +157,7 @@
 </head>
 
 <body>
-
+@include('partials.akses-alert')
     {{-- Sesuaikan dengan layout sidebar Stockify milikmu --}}
 
     <div class="main-content">

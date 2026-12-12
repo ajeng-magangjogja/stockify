@@ -116,7 +116,7 @@
 </head>
 
 <body>
-
+@include('partials.akses-alert')
     <div class="main-content">
 
         <h2>Edit Pengguna</h2>

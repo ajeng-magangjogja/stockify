@@ -19,10 +19,11 @@ class RoleMiddleware
             return $next($request);
         }
 
+        // Jika role tidak memiliki izin, kembali ke Dashboard
         if (!in_array(Auth::user()->role, $roles)) {
-            abort(403, 'Anda tidak memiliki hak akses untuk halaman ini.');
+        return redirect()->back()
+        ->with('error', 'Anda tidak memiliki akses untuk membuka halaman ini.');
         }
-
         return $next($request);
     }
 }

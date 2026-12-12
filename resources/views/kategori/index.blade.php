@@ -234,7 +234,7 @@
 </head>
 
 <body>
-
+    @include('partials.akses-alert')
         
 <!-- SIDEBAR -->
 <aside class="sidebar">

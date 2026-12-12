@@ -195,7 +195,7 @@
 </head>
 
 <body>
-
+@include('partials.akses-alert')
     <div class="sidebar">
         <div class="logo"><span>🌸</span>STOCKIFY</div>
 
