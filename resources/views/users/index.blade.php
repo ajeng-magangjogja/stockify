@@ -19,9 +19,13 @@
         }
 
         .main-content {
-            margin-left: 255px;
-            padding: 35px;
-        }
+    width: 100%;
+    min-height: 100vh;
+    padding: 35px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
 
         .header {
             display: flex;
@@ -153,7 +157,29 @@
                 flex-direction: column;
             }
         }
-    </style>
+       .header,
+.table-container {
+    width: 100%;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+    transform: none;
+}
+.btn-back {
+    display: inline-block;
+    padding: 10px 16px;
+    background: #fce4ec;
+    color: #a95778;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.btn-back:hover {
+    background: #f8d2df;
+}
+            </style>
 </head>
 
 <body>
@@ -164,6 +190,9 @@
 <div class="profile">
             
         <div class="header">
+            <a href="{{ route('dashboard') }}" class="btn">
+    ← Kembali ke Stockify
+</a>
             <div>
                 <h2>Manajemen Pengguna</h2>
                 <p class="subtitle">Kelola akun Admin, Manager, dan Staff Gudang.</p>

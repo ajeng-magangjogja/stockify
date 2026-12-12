@@ -6,229 +6,109 @@
     <title>Data Kategori - Stockify</title>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-        }
-
-        body {
-    background: #fff5f8;
-    color: #765464;
-    min-height: 100vh;
-    font-size: 13px;
-}
-               
         
-/* =================================
-   SIDEBAR STOCKIFY
-================================= */
-
-
-/* SIDEBAR */
-.sidebar {
-    width: 255px;
-    height: 100vh;
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 1000;
-    padding: 20px 20px;
-    background: linear-gradient(180deg, #D98EAA, #C97898);
-    color: white;
-    box-shadow: 3px 0 15px rgba(180, 100, 130, 0.12);
-    display: flex;
-    flex-direction: column;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
 }
 
-.logo {
-    text-align: center;
-    font-size: 25px;
-    font-weight: bold;
-    letter-spacing: 2px;
+body {
+    background: #fff5f8;
+    color: #57434c;
+}
+
+.main {
+    margin-left: 255px;
+    padding: 35px;
+}
+
+.header {
     margin-bottom: 20px;
 }
 
-.logo span {
-    font-size: 30px;
+.header h1 {
+    color: #bd6688;
+    margin-bottom: 8px;
 }
 
-.menu-title {
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 1.8px;
-    margin: 8px 0 7px;
+.header p {
+    color: #a68b98;
+    font-size: 13px;
 }
 
-.sidebar a {
+.container {
+    background: white;
+    padding: 15px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(190, 110, 145, 0.08);
+}
+
+.container h2 {
+    color: #bd6688;
+    margin-bottom: 10px;
+}
+
+.container p {
+    color: #a68b98;
+    margin-bottom: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #f3dce5;
+}
+
+th {
+    background: #fff0f5;
+    color: #a95376;
+}
+
+.btn {
+    display: inline-block;
+    background: #bd6688;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.action {
+    display: flex;
+    gap: 7px;
+}
+
+.delete {
+    background: #dc6b7d;
+}
+
+.success {
+    background: #e5f6e9;
+    color: #287a3c;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.profile {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 9px 12px;
-    margin-bottom: 4px;
-    color: white;
-    text-decoration: none;
-    border-radius: 11px;
-    font-size: 13px;
-    transition: 0.2s;
-}
-
-.sidebar a:hover,
-.sidebar a.active {
     background: white;
-    color: #BD6688;
-    transform: translateX(3px);
+    padding: 10px 18px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(190, 120, 150, 0.08);
 }
 
-.logout-form {
-    margin-top: auto;
-    width: 100%;
-}
-
-.logout-button {
-    width: 100%;
-    padding: 13px 15px;
-    border: none;
-    background: transparent;
-    color: white;
-    text-align: left;
-    font-size: 14px;
-    cursor: pointer;
-    border-radius: 11px;
-}
-
-.logout-button:hover {
-    background: white;
-    color: #BD6688;
-}
-
-
-        /* MAIN */
-         .main {
-            margin-left: 255px;
-            padding: 30px;
-        }
-
-        .header {
-            margin-bottom: 25px;
-        }
-
-        .header h1 {
-            font-size: 23px;
-            color: #a95778;
-        }
-
-        .header p {
-            color: #a68b98;
-            font-size: 12px;
-            margin-top: 5px;
-        }
-
-        .container {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(190, 120, 150, 0.07);
-            border: 1px solid #f8e6ed;
-        }
-
-        .container h2 {
-            font-size: 18px;
-            margin-bottom: 8px;
-            color: #a95778;
-        }
-
-        .container p {
-            font-size: 12px;
-            margin-bottom: 18px;
-            color: #a68b98;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 8px 12px;
-            background: #CC7899;
-            color: white;
-            text-decoration: none;
-            border-radius: 7px;
-            border: none;
-            cursor: pointer;
-            font-size: 11px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th, td {
-            padding: 11px;
-            border-bottom: 1px solid #f2dce5;
-            text-align: left;
-            font-size: 12px;
-        }
-
-        th {
-            background: #F8DCE7;
-            color: #96536F;
-        }
-
-        .success {
-            background: #e5f5e9;
-            color: #287a42;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            font-size: 12px;
-        }
-
-        .action {
-            display: flex;
-            gap: 7px;
-        }
-
-        .delete {
-            background: #dc647c;
-        }
-
-        .logout-form {
-            margin: 0;
-        }
- .profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: white;
-            padding: 10px 18px;
-            border-radius: 14px;
-            box-shadow: 0 3px 12px rgba(190, 120, 150, 0.08);
-        }
-
-        .avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #f5d1df;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #b45f81;
-            font-weight: bold;
-        }
-
-        .profile-info strong {
-            color: #96536f;
-            font-size: 13px;
-        }
-
-        .profile-info small {
-            display: block;
-            color: #b49aa6;
-            font-size: 11px;
-            margin-top: 3px;
-        }
     </style>
     <link rel="stylesheet" href="{{ asset('css/stockify.css') }}">
 </head>
@@ -237,54 +117,7 @@
     @include('partials.akses-alert')
         
 <!-- SIDEBAR -->
-<aside class="sidebar">
-
-    <div class="logo">
-        <span>🌸</span> STOCKIFY
-    </div>
-
-    <div class="menu-title">MENU UTAMA</div>
-
-    <a href="/dashboard">
-        <span>⌂</span> Dashboard
-    </a>
-
-    <a href="{{ route('produk.index') }}">
-        <span>📦</span> Data Barang
-    </a>
-
-    <a href="{{ route('kategori.index') }}" class="active">
-        <span>🗂️</span> Data Kategori
-    </a>
-
-    <a href="{{ route('supplier.index') }}">
-        <span>🏢</span> Data Supplier
-    </a>
-
-    <a href="{{ route('transaksi.index') }}">
-        <span>🔄</span> Transaksi
-    </a>
-
-    <a href="{{ route('stock-opname.index') }}">
-        <span>📋</span> Stock Opname
-    </a>
-
-    <a href="{{ route('laporan.index') }}">
-        <span>📊</span> Laporan
-    </a>
-
-    <div class="menu-title">AKUN</div>
-
-    <a href="{{ route('profil.index') }}">
-        <span>👤</span> Profil
-    </a>
-
-    <a href="#" class="logout">
-        <span>↪</span> Keluar
-    </a>
-
-</aside>
-
+@include('partials.sidebar')
     <!-- MAIN CONTENT -->
     <main class="main">
 

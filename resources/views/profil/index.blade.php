@@ -6,287 +6,193 @@
     <title>Profil Pengguna | Stockify</title>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #fff5f8;
-            color: #765464;
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            width: 255px;
-            height: 100vh;
-            position: fixed;
-            left: 0;
-            top: 0;
-            z-index: 1000;
-            padding: 20px 20px;
-            background: linear-gradient(180deg, #D98EAA, #C97898);
-            color: white;
-            box-shadow: 3px 0 15px rgba(180, 100, 130, 0.12);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .logo {
-            text-align: center;
-            font-size: 25px;
-            font-weight: bold;
-            letter-spacing: 2px;
-            margin-bottom: 20px;
-        }
-
-        .logo span {
-            font-size: 30px;
-        }
-
-        .menu-title {
-            font-size: 11px;
-            font-weight: bold;
-            letter-spacing: 1.8px;
-            margin: 8px 0 7px;
-        }
-
-        .sidebar a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 9px 12px;
-            margin-bottom: 4px;
-            color: white;
-            text-decoration: none;
-            border-radius: 11px;
-            font-size: 13px;
-            transition: 0.2s;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: white;
-            color: #BD6688;
-            transform: translateX(3px);
-        }
-
-        .logout-form {
-            margin-top: auto;
-            width: 100%;
-        }
-
-        .logout-button {
-            width: 100%;
-            padding: 13px 15px;
-            border: none;
-            background: transparent;
-            color: white;
-            text-align: left;
-            font-size: 14px;
-            cursor: pointer;
-            border-radius: 11px;
-        }
-
-        .logout-button:hover {
-            background: white;
-            color: #BD6688;
-        }
-
-        .main {
-            margin-left: 255px;
-            padding: 35px;
-        }
-
-        .section {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            max-width: 900px;
-            box-shadow: 0 3px 12px rgba(189, 102, 136, 0.08);
-        }
-
-        h1 {
-            color: #BD6688;
-            margin-bottom: 25px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #e8c5d4;
-            border-radius: 8px;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: #BD6688;
-        }
-
-        button {
-            background: #BD6688;
-            color: white;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #a95778;
-        }
-
-        .success {
-            background: #e8f7e9;
-            color: #347a3b;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .error {
-            color: #d9534f;
-            font-size: 13px;
-            margin-top: 5px;
-        }
-
-
-/* LAYOUT PROFIL DAN DAFTAR AKUN */
-.profile-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-    gap: 25px;
-    align-items: stretch;
-}
-
-.section {
-    max-width: none;
-    height: 100%;
-}
-
-.account-list {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    box-shadow: 0 3px 12px rgba(189, 102, 136, 0.08);
-    height: 100%;
-}
-
-.account-list h2 {
-    color: #BD6688;
-    font-size: 20px;
-    margin-bottom: 20px;
-}
-
-.account-item {
-    padding: 15px 0;
-    border-bottom: 1px solid #f3dce5;
-}
-
-.account-item:last-child {
-    border-bottom: none;
-}
-
-.account-item h3 {
-    color: #BD6688;
-    font-size: 14px;
-    margin-bottom: 8px;
-}
-
-.account-item p {
-    font-size: 13px;
-    margin-bottom: 6px;
-    overflow-wrap: anywhere;
-}
-
-@media (max-width: 900px) {
-    .profile-layout {
-        grid-template-columns: 1fr;
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
     }
-}
-.profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: white;
-            padding: 10px 18px;
-            border-radius: 14px;
-            box-shadow: 0 3px 12px rgba(190, 120, 150, 0.08);
-        }
 
-        .avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #f5d1df;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #b45f81;
-            font-weight: bold;
-        }
+    body {
+        background: #fff5f8;
+        color: #765464;
+    }
 
-        .profile-info strong {
-            color: #96536f;
-            font-size: 13px;
-        }
+    .main {
+        margin-left: 255px;
+        padding: 35px;
+    }
 
-        .profile-info small {
-            display: block;
-            color: #b49aa6;
-            font-size: 11px;
-            margin-top: 3px;
-        }    </style>
+    /* Wadah agar judul dan profil sejajar */
+    .header-profil {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    h1 {
+        color: #BD6688;
+        margin-bottom: 0;
+    }
+
+    .section {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        max-width: none;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(189, 102, 136, 0.08);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e8c5d4;
+        border-radius: 8px;
+        outline: none;
+    }
+
+    input:focus {
+        border-color: #BD6688;
+    }
+
+    button {
+        background: #BD6688;
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #a95778;
+    }
+
+    .success {
+        background: #e8f7e9;
+        color: #347a3b;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .error {
+        color: #d9534f;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    /* LAYOUT PROFIL DAN DAFTAR AKUN */
+    .profile-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+        gap: 25px;
+        align-items: stretch;
+    }
+
+    .account-list {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 3px 12px rgba(189, 102, 136, 0.08);
+        height: 100%;
+    }
+
+    .account-list h2 {
+        color: #BD6688;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .account-item {
+        padding: 15px 0;
+        border-bottom: 1px solid #f3dce5;
+    }
+
+    .account-item:last-child {
+        border-bottom: none;
+    }
+
+    .account-item h3 {
+        color: #BD6688;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .account-item p {
+        font-size: 13px;
+        margin-bottom: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 900px) {
+        .profile-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* KARTU PROFIL KANAN ATAS */
+    .profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: white;
+        padding: 10px 18px;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(190, 120, 150, 0.08);
+        width: fit-content;
+        margin: 0;
+        margin-left: auto;
+        margin-top: -55px;
+        margin-bottom: 20px;
+    }
+
+    .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #f5d1df;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #b45f81;
+        font-weight: bold;
+    }
+
+    .profile-info strong {
+        color: #96536f;
+        font-size: 13px;
+    }
+
+    .profile-info small {
+        display: block;
+        color: #b49aa6;
+        font-size: 11px;
+        margin-top: 3px;
+    }
+</style>
+
 </head>
 <body>
     @include('partials.akses-alert')
     <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <div class="logo">🌸 STOCKIFY</div>
-
-            <div class="menu-title">MENU UTAMA</div>
-            <a href="/dashboard"><span>⌂</span> Dashboard</a>
-            <a href="{{ route('produk.index') }}">
-            <span>📦</span> Data Barang
-        </a>
-        <a href="{{ route('kategori.index') }}">
-            <span>🗂️</span> Data Kategori
-        </a>
-            <a href="{{ route('supplier.index') }}">
-    <span>🏢</span>
-    <span>Data Supplier</span>
-</a>
-            <a href="{{ route('transaksi.index') }}"><span>🔄</span> Transaksi</a>
-             <a href="{{ route('stock-opname.index') }}">
-            <span>📋</span> Stock Opname
-        </a>
-            <a href="{{ route('laporan.index') }}"><span>📊</span> Laporan</a>
-            <div class="menu-title">AKUN</div>
-            <a href="{{ route('profil.index')}}" class="active"><span>👤</span> Profil</a>
-            <form action="{{ route('logout') }}" method="POST" class="logout-form">
-            @csrf
-            <button type="submit" class="logout-button">
-                ↪ Keluar
-            </button>
-        </form>
-
-    </aside>
+        @include('partials.sidebar')
     <div class="main">
         <h1>Profil Pengguna</h1>
-        <div class="profile">
+        <div class="profile"> 
 <div style="position: relative; display: inline-block;">
 
     <button type="button"

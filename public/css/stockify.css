@@ -165,3 +165,28 @@ button,
         padding: 20px;
     }
 }
+/* PENGATURAN UKURAN FONT */
+body {
+    font-size: 12px;
+}
+
+h1 {
+    font-size: 21px;
+}
+
+h2 {
+    font-size: 16px;
+}
+
+h3 {
+    font-size: 14px;
+}
+
+p, label, input, select, textarea, button {
+    font-size: 12px;
+}
+
+table th,
+table td {
+    font-size: 11px;
+}

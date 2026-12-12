@@ -186,7 +186,7 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Manajemen Pengguna - khusus Admin
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth', 'role:admin,server'])->group(function () {
     Route::resource('users', UserController::class)
         ->except(['show']);
 });

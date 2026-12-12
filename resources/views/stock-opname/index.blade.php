@@ -21,83 +21,6 @@
             min-height: 100vh;
         }
 
-        /* SIDEBAR */
-        .sidebar {
-            width: 255px;
-            height: 100vh;
-            position: fixed;
-            left: 0;
-            top: 0;
-            z-index: 1000;
-            padding: 20px;
-            background: linear-gradient(180deg, #D98EAA, #C97898);
-            color: white;
-            box-shadow: 3px 0 15px rgba(180, 100, 130, 0.12);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .logo {
-            text-align: center;
-            font-size: 25px;
-            font-weight: bold;
-            letter-spacing: 2px;
-            margin-bottom: 20px;
-        }
-
-        .logo span {
-            font-size: 30px;
-        }
-
-        .menu-title {
-            font-size: 11px;
-            font-weight: bold;
-            letter-spacing: 1.8px;
-            margin: 8px 0 7px;
-        }
-
-        .sidebar a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 9px 12px;
-            margin-bottom: 4px;
-            color: white;
-            text-decoration: none;
-            border-radius: 11px;
-            font-size: 13px;
-            transition: 0.2s;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: white;
-            color: #BD6688;
-            transform: translateX(3px);
-        }
-
-        .logout-form {
-            margin-top: auto;
-            width: 100%;
-        }
-
-        .logout-button {
-            width: 100%;
-            padding: 13px 15px;
-            border: none;
-            background: transparent;
-            color: white;
-            text-align: left;
-            font-size: 14px;
-            cursor: pointer;
-            border-radius: 11px;
-        }
-
-        .logout-button:hover {
-            background: white;
-            color: #BD6688;
-        }
-
         /* MAIN */
         .main {
             margin-left: 255px;
@@ -112,14 +35,14 @@
         }
 
         .header h1 {
-            font-size: 27px;
-            color: #a95778;
-            margin-bottom: 7px;
+            font-size: 21px;
+            color: #bd6688;
+            margin-bottom: 8px;
         }
 
         .header p {
             color: #a68b98;
-            font-size: 13px;
+            font-size: 12px;
         }
 
         /* PROFILE */
@@ -229,11 +152,13 @@
         }
 
         /* CONTENT */
-        .content-card {
+       .content-card {
             background: white;
-            padding: 25px;
+            padding: 15px;
             border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(180, 100, 130, 0.07);
+            box-shadow: 0 4px 15px rgba(190, 110, 145, 0.08);
+            width: 100%;
+            overflow-x: auto;
         }
 
         .card-header {
@@ -245,10 +170,9 @@
         }
 
         .card-header h2 {
-            color: #a95778;
-            font-size: 19px;
+            color: #bd6688;
+            font-size: 16px;
         }
-
         .btn-add {
             display: inline-block;
             background: #BD6688;
@@ -295,17 +219,17 @@
 
         th {
             background: #fff0f5;
-            color: #a95778;
-            font-size: 12px;
-            padding: 14px 12px;
+            color: #a95376;
+            font-size: 11px;
+            padding: 10px;
             text-align: left;
             white-space: nowrap;
         }
 
         td {
-            padding: 14px 12px;
-            border-bottom: 1px solid #f5e5eb;
-            font-size: 12px;
+            padding: 10px;
+            border-bottom: 1px solid #f3dce5;
+            font-size: 11px;
             color: #765464;
         }
 
@@ -346,14 +270,17 @@
             }
 
             .main {
-                margin-left: 200px;
-                padding: 20px;
+                margin-left: 255px;
+                padding: 35px;
             }
-
             .header {
                 align-items: flex-start;
                 gap: 15px;
             }
+        }
+        .btn-add {
+            font-size: 11px;
+            padding: 8px 13px;
         }
     </style>
 </head>
@@ -361,57 +288,7 @@
 <body>
     @include('partials.akses-alert')
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="logo">
-            <span>🌸</span> STOCKIFY
-        </div>
-
-        <div class="menu-title">MENU UTAMA</div>
-
-        <a href="/dashboard">
-            <span>⌂</span> Dashboard
-        </a>
-
-        <a href="{{ route('produk.index') }}">
-            <span>📦</span> Data Barang
-        </a>
-
-        <a href="{{ route('kategori.index') }}">
-            <span>🗂️</span> Data Kategori
-        </a>
-
-        <a href="{{ route('supplier.index') }}">
-            <span>🏢</span> Data Supplier
-        </a>
-
-        <a href="{{ route('transaksi.index') }}">
-            <span>🔄</span> Transaksi
-        </a>
-
-        <a href="{{ route('stock-opname.index') }}" class="active">
-            <span>📋</span> Stock Opname
-        </a>
-
-        <a href="{{ route('laporan.index') }}">
-            <span>📊</span> Laporan
-        </a>
-
-        <div class="menu-title">AKUN</div>
-
-        <a href="{{ route('profil.index') }}">
-            <span>👤</span> Profil
-        </a>
-
-        <form action="{{ route('logout') }}" method="POST" class="logout-form">
-            @csrf
-            <button type="submit" class="logout-button">
-                <span>↪</span> Keluar
-            </button>
-        </form>
-
-    </aside>
-
+    @include('partials.sidebar')
     <!-- MAIN -->
     <main class="main">
 

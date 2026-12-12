@@ -82,6 +82,22 @@
             color: red;
             margin-bottom: 15px;
         }
+        .btn-back {
+    display: inline-block !important;
+position: static !important;
+margin-bottom: 15px !important;
+padding: 7px 10px;
+background: #fce4ec;
+color: #a95778;
+text-decoration: none;
+border-radius: 6px;
+font-size: 13px;
+font-weight: bold;
+}
+
+.btn-back:hover {
+    background: #f8d2df;
+}
     </style>
 </head>
 
@@ -89,9 +105,9 @@
     @include('partials.akses-alert')
 <main class="main">
 
-    <a href="{{ route('produk.index') }}" class="back">
-        ← Kembali ke Data Barang
-    </a>
+     <a href="{{ route('dashboard') }}" class="btn-back">
+    ← Kembali ke Stockify
+</a>
 
     <h1>Tambah Barang</h1>
     <p>Masukkan informasi barang baru Stockify.</p>
@@ -145,10 +161,10 @@
                     value="{{ old('stok', 0) }}" min="0" required>
             </div>
 
-            <div label>Stok Minimum</label>
-                <input type="number" name="stok_minimum" 
-                min="0" value="{{ old('stok_minimum', 5) }}" required>
-            </div>
+            <div class="form-group">
+    <label>Stok Minimum</label>
+    <input type="number" name="stok_minimum" min="0" value="{{ old('stok_minimum', 5) }}" required>
+</div>
 
             <div class="form-group">
                 <label>Satuan</label>

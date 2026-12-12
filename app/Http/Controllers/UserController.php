@@ -12,7 +12,7 @@ class UserController extends Controller
     public function __construct()
 {
     $this->middleware(function ($request, $next) {
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()->role, ['admin', 'server'])) {
             abort(403, 'Anda tidak memiliki akses.');
         }
 

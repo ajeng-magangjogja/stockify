@@ -18,83 +18,6 @@
             color: #57434c;
         }
 
-        /* SIDEBAR */
-        .sidebar {
-            width: 255px;
-            height: 100vh;
-            position: fixed;
-            left: 0;
-            top: 0;
-            z-index: 1000;
-            padding: 20px 20px;
-            background: linear-gradient(180deg, #D98EAA, #C97898);
-            color: white;
-            box-shadow: 3px 0 15px rgba(180, 100, 130, 0.12);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .logo {
-            text-align: center;
-            font-size: 25px;
-            font-weight: bold;
-            letter-spacing: 2px;
-            margin-bottom: 20px;
-        }
-
-        .logo span {
-            font-size: 30px;
-        }
-
-        .menu-title {
-            font-size: 11px;
-            font-weight: bold;
-            letter-spacing: 1.8px;
-            margin: 8px 0 7px;
-        }
-
-        .sidebar a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 9px 12px;
-            margin-bottom: 4px;
-            color: white;
-            text-decoration: none;
-            border-radius: 11px;
-            font-size: 13px;
-            transition: 0.2s;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: white;
-            color: #BD6688;
-            transform: translateX(3px);
-        }
-
-        .logout-form {
-            margin-top: auto;
-            width: 100%;
-        }
-
-        .logout-button {
-            width: 100%;
-            padding: 13px 15px;
-            border: none;
-            background: transparent;
-            color: white;
-            text-align: left;
-            font-size: 14px;
-            cursor: pointer;
-            border-radius: 11px;
-        }
-
-        .logout-button:hover {
-            background: white;
-            color: #BD6688;
-        }
-
         .card-header {
     display: flex;
     flex-direction: column;
@@ -102,9 +25,9 @@
     gap: 15px;
     margin-bottom: 22px;
 }
-        .main {
+       .main {
             margin-left: 255px;
-            padding: 30px;
+            padding: 35px;
         }
 
         h1 {
@@ -118,9 +41,11 @@
 
         .content {
             background: white;
-            padding: 20px;
+            padding: 15px;
             border-radius: 16px;
             box-shadow: 0 4px 15px rgba(190,110,145,0.08);
+            width: 100%;
+            overflow-x: auto;
         }
 
         .content h2 {
@@ -141,19 +66,21 @@
         table {
             width: 100%;
             border-collapse: collapse;
+            font-size: 11px;
         }
 
         th, td {
-            padding: 12px;
+            padding: 10px;
             text-align: left;
             border-bottom: 1px solid #f3dce5;
+            font-size: 11px;
         }
 
         th {
             background: #fff0f5;
             color: #a95376;
+            white-space: nowrap;
         }
-
         .btn-edit, .btn-hapus {
             padding: 7px 12px;
             border: none;
@@ -221,61 +148,30 @@
             font-size: 11px;
             margin-top: 3px;
         }
+        h1 {
+            font-size: 21px;
+        }
+
+        .header p {
+            font-size: 12px;
+        }
+
+        .content h2 {
+            font-size: 16px;
+        }
+
+        .btn-tambah,
+        .btn-edit,
+        .btn-hapus {
+            font-size: 11px;
+        }
     </style>
 </head>
 
 <body>
 @include('partials.akses-alert')
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="logo">
-            <span>🌸</span> STOCKIFY
-        </div>
-
-        <div class="menu-title">MENU UTAMA</div>
-
-        <a href="/dashboard">
-            <span>⌂</span> Dashboard
-        </a>
-
-        <a href="{{ route('produk.index') }}">
-            <span>📦</span> Data Barang
-        </a>
-
-        <a href="{{ route('kategori.index') }}">
-            <span>🗂️</span> Data Kategori
-        </a>
-
-         <a href="{{ route('supplier.index') }}" class="active">
-    <span>🏢</span>
-    <span>Data Supplier</span>
-</a>
-
-        <a href="{{ route('transaksi.index') }}">
-            <span>🔄</span> Transaksi
-        </a>
-
-         <a href="{{ route('stock-opname.index') }}">
-            <span>📋</span> Stock Opname
-        </a>
-
-        <a href="{{ route('laporan.index') }}">
-            <span>📊</span> Laporan
-        </a>
-
-        <div class="menu-title">AKUN</div>
-
-        <a href="{{ route('profil.index') }}">
-            <span>👤</span> Profil
-        </a>
-
-        <a href="#" class="logout">
-            <span>↪</span> Keluar
-        </a>
-
-    </aside>
-
+    @include('partials.sidebar')
 
 <main class="main">
 
