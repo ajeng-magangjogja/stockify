@@ -480,8 +480,6 @@
     </div>
         </div>
 
-</div>
-
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; align-items: stretch;">
 
@@ -722,7 +720,7 @@
         </table>
     </div>
 </div>
-
+</div>
     </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
