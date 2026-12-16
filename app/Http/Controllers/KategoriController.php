@@ -63,6 +63,13 @@ class KategoriController extends Controller
     public function destroy($id)
     {
         $kategori = Kategori::findOrFail($id);
+
+        // Periksa apakah kategori masih digunakan oleh barang
+        if ($kategori->produks()->exists()) {
+            return redirect()->route('kategori.index')
+                ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh data barang. Hapus atau pindahkan barang terkait terlebih dahulu.');
+        }
+
         $kategori->delete();
 
         return redirect()->route('kategori.index')

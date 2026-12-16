@@ -50,7 +50,7 @@
                     @endphp
 
                     <div class="max-h-80 overflow-y-auto p-2">
-                        @foreach(['server' => 'Server', 'admin' => 'Admin', 'manager' => 'Manager', 'staff' => 'Staff'] as $role => $label)
+                        @foreach(['admin' => 'Admin', 'manager' => 'Manager', 'staff' => 'Staff'] as $role => $label)
                             <div class="border-b border-[#f7eaf0] px-2 py-2 last:border-0">
                                 <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#b18b9d]">{{ $label }}</p>
 
@@ -72,7 +72,7 @@
                         @endforeach
                     </div>
 
-                    @if(in_array(auth()->user()->role, ['admin', 'server']))
+                    @if(in_array(auth()->user()->role, ['admin']))
                         <div class="p-3">
                             <a href="{{ route('users.index') }}"
                                 class="block rounded-lg bg-[#bd6688] px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#a95778]">
@@ -83,12 +83,6 @@
                 </div>
             </div>
         </header>
-
-        {{-- Tombol Kembali --}}
-        <a href="{{ route('produk.index') }}"
-            class="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[#bd6688] transition hover:text-[#a95778]">
-            ← Kembali ke Data Barang
-        </a>
 
         {{-- Form Edit --}}
         <section class="max-w-4xl rounded-2xl border border-[#f8e6ed] bg-white p-5 shadow-sm md:p-7">

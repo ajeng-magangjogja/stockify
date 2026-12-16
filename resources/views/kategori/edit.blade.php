@@ -14,11 +14,6 @@
     <main class="min-h-screen ml-[255px] p-8">
         <div class="mx-auto max-w-3xl">
 
-            <a href="{{ route('kategori.index') }}"
-               class="mb-5 inline-flex items-center rounded-lg bg-[#fce4ec] px-4 py-2 text-sm font-medium text-[#a95778] hover:bg-[#f8d2df]">
-                ← Kembali ke Data Kategori
-            </a>
-
             <div class="mb-6">
                 <h1 class="text-2xl font-semibold text-[#bd6688]">
                     Edit Kategori

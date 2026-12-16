@@ -15,7 +15,7 @@
     <main class="min-h-screen w-full px-5 py-7 md:ml-[255px] md:w-[calc(100%-255px)] md:px-10 lg:px-12 xl:px-16">
 
         {{-- Header --}}
-        <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div class="mb-7 ml-50 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
                 <h1 class="text-xl font-semibold text-[#bd6688]">
                     Tambah Stock Opname
@@ -62,7 +62,6 @@
                         </p>
 
                         @foreach ([
-                            'server' => 'Server',
                             'admin' => 'Admin',
                             'manager' => 'Manager',
                             'staff' => 'Staff'
@@ -91,7 +90,7 @@
                         @endforeach
                     </div>
 
-                    @if (in_array(auth()->user()->role, ['admin', 'server']))
+                    @if (in_array(auth()->user()->role, ['admin']))
                         <div class="p-2">
                             <a href="{{ route('users.index') }}"
                                 class="block rounded-lg px-3 py-2 text-sm text-[#bd6688] hover:bg-[#fff5f8]">

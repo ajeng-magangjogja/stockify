@@ -62,7 +62,6 @@
                         </p>
 
                         @foreach ([
-                            'server' => 'Server',
                             'admin' => 'Admin',
                             'manager' => 'Manager',
                             'staff' => 'Staff'
@@ -92,7 +91,7 @@
                         @endforeach
                     </div>
 
-                    @if (in_array(auth()->user()->role, ['admin', 'server']))
+                    @if (in_array(auth()->user()->role, ['admin',]))
                         <div class="p-2">
                             <a href="{{ route('users.index') }}"
                                 class="block rounded-lg px-3 py-2 text-sm text-[#bd6688] hover:bg-[#fff5f8]">

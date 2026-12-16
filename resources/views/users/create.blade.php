@@ -3,198 +3,158 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Pengguna | Stockify</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #fff5f8;
-            color: #765464;
-        }
-
-        .main-content {
-            margin-left: 255px;
-            padding: 35px;
-        }
-
-        h2 {
-            color: #a95778;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            color: #a68b98;
-            font-size: 13px;
-            margin-bottom: 25px;
-        }
-
-        .form-container {
-            background: white;
-            padding: 28px;
-            border-radius: 13px;
-            max-width: 750px;
-            box-shadow: 0 3px 12px rgba(189,102,136,.08);
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 9px;
-            font-size: 13px;
-            font-weight: bold;
-            color: #765464;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #eed9e2;
-            border-radius: 8px;
-            outline: none;
-            color: #765464;
-            background: white;
-            font-size: 13px;
-        }
-
-        input:focus, select:focus {
-            border-color: #BD6688;
-        }
-
-        .error {
-            color: #d95368;
-            font-size: 12px;
-            margin-top: 6px;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 25px;
-        }
-
-        .btn {
-            padding: 11px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        .save {
-            background: #BD6688;
-            color: white;
-        }
-
-        .back {
-            background: #f7e8ee;
-            color: #a95778;
-        }
-
-        @media(max-width: 768px) {
-            .main-content {
-                margin-left: 0;
-                padding: 20px;
-            }
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <title>Tambah Pengguna | STOCKIFY</title>
 </head>
 
-<body>
-@include('partials.akses-alert')
-    <div class="main-content">
+<body class="min-h-screen bg-[#fff5f8] font-sans text-[#765464]">
 
-        <h2>Tambah Pengguna</h2>
-        <p class="subtitle">Tambahkan akun baru ke sistem Stockify.</p>
+    @include('partials.akses-alert')
+    @include('partials.sidebar')
 
-        <div class="form-container">
+    <main class="min-h-screen px-5 py-8 md:ml-[255px] md:px-8 lg:px-10">
 
-            <form action="{{ route('users.store') }}" method="POST">
-                @csrf
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold">Tambah Pengguna</h1>
+                <p class="mt-1 text-sm text-[#a68b98]">
+                    Tambahkan akun pengguna baru ke Stockify.
+                </p>
+            </div>
 
-                <div class="form-group">
-                    <label>Nama Lengkap</label>
-                    <input type="text"
-                           name="name"
-                           value="{{ old('name') }}"
-                           placeholder="Masukkan nama lengkap">
+            <!-- Dropdown akun Flowbite -->
+            <div class="relative">
+                <button id="userDropdownButton"
+                    data-dropdown-toggle="userDropdown"
+                    data-dropdown-placement="bottom-end"
+                    class="flex items-center gap-2 rounded-xl border border-[#f0d6e1] bg-white px-4 py-2.5 text-sm font-medium shadow-sm hover:bg-[#fff0f5]">
+                    👤 Pengguna
+                    <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg"
+                        fill="none" viewBox="0 0 10 6">
+                        <path stroke="currentColor" stroke-linecap="round"
+                            stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+                    </svg>
+                </button>
 
-                    @error('name')
-                        <div class="error">{{ $message }}</div>
-                    @enderror
+                <div id="userDropdown"
+                    class="z-50 hidden w-72 rounded-xl border border-[#f0d6e1] bg-white shadow-lg">
+
+                    <div class="border-b border-[#f5e4eb] px-4 py-3">
+                        <p class="text-sm font-semibold">Ganti Akun</p>
+                        <p class="text-xs text-[#a68b98]">Pilih akun pengguna</p>
+                    </div>
+
+                    <div class="max-h-72 overflow-y-auto p-2">
+                        @php
+                            $roleUsers = \App\Models\User::orderBy('id')->get()->groupBy('role');
+                        @endphp
+
+                        @foreach([
+                            'admin' => 'Admin',
+                            'manager' => 'Manager',
+                            'staff' => 'Staff'
+                        ] as $role => $label)
+
+                            @if(isset($roleUsers[$role]))
+                                <p class="px-3 pb-1 pt-2 text-xs font-semibold uppercase text-[#b58a9d]">
+                                    {{ $label }}
+                                </p>
+
+                                @foreach($roleUsers[$role] as $account)
+                                    <form action="{{ route('account.switch', $account->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit"
+                                            class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-[#fff0f5] {{ auth()->id() === $account->id ? 'bg-[#fff0f5] font-semibold text-[#bd6688]' : '' }}">
+                                            {{ $account->name }}
+                                            @if(auth()->id() === $account->id)
+                                                <span class="text-xs">Aktif</span>
+                                            @endif
+                                        </button>
+                                    </form>
+                                @endforeach
+                            @endif
+                        @endforeach
+                    </div>
+
+                    @if(in_array(auth()->user()->role, ['admin']))
+                        <div class="border-t border-[#f5e4eb] p-2">
+                            <a href="{{ route('users.index') }}"
+                                class="block rounded-lg px-3 py-2 text-sm font-medium text-[#bd6688] hover:bg-[#fff0f5]">
+                                ⚙ Manajemen Pengguna
+                            </a>
+                        </div>
+                    @endif
                 </div>
-
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email"
-                           name="email"
-                           value="{{ old('email') }}"
-                           placeholder="contoh@email.com">
-
-                    @error('email')
-                        <div class="error">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password"
-                           name="password"
-                           placeholder="Minimal 8 karakter">
-
-                    @error('password')
-                        <div class="error">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="form-group">
-                    <label>Role Pengguna</label>
-
-                    <select name="role">
-                        <option value="">-- Pilih Role --</option>
-                         <option value="server" {{ old('role') == 'server' ? 'selected' : '' }}>
-                            Server
-                        </option>
-                        <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>
-                            Admin
-                        </option>
-                        <option value="manager" {{ old('role') == 'manager' ? 'selected' : '' }}>
-                            Manager Gudang
-                        </option>
-                        <option value="staff" {{ old('role') == 'staff' ? 'selected' : '' }}>
-                            Staff Gudang
-                        </option>
-                    </select>
-
-                    @error('role')
-                        <div class="error">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="button-group">
-                    <button type="submit" class="btn save">
-                        Simpan Pengguna
-                    </button>
-
-                    <a href="{{ route('users.index') }}" class="btn back">
-                        Kembali
-                    </a>
-                </div>
-
-            </form>
-
+            </div>
         </div>
 
-    </div>
+        <div class="max-w-3xl rounded-2xl border border-[#f0dce5] bg-white p-6 shadow-sm md:p-8">
+
+            <h2 class="mb-6 text-base font-semibold">Form Pengguna Baru</h2>
+
+            @if($errors->any())
+                <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    <p class="mb-2 font-semibold">Periksa kembali data berikut:</p>
+                    <ul class="list-inside list-disc space-y-1">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('users.store') }}" method="POST" class="space-y-5">
+                @csrf
+
+                <div>
+                    <label for="name" class="mb-2 block text-sm font-medium">Nama Lengkap</label>
+                    <input type="text" id="name" name="name"
+                        value="{{ old('name') }}" required
+                        class="w-full rounded-xl border border-[#ead5df] bg-[#fffafd] px-4 py-3 text-sm outline-none focus:border-[#bd6688] focus:ring-2 focus:ring-[#f4d5e1]"
+                        placeholder="Masukkan nama lengkap">
+                </div>
+
+                <div>
+                    <label for="email" class="mb-2 block text-sm font-medium">Email</label>
+                    <input type="email" id="email" name="email"
+                        value="{{ old('email') }}" required
+                        class="w-full rounded-xl border border-[#ead5df] bg-[#fffafd] px-4 py-3 text-sm outline-none focus:border-[#bd6688] focus:ring-2 focus:ring-[#f4d5e1]"
+                        placeholder="contoh@email.com">
+                </div>
+
+                <div>
+                    <label for="password" class="mb-2 block text-sm font-medium">Password</label>
+                    <input type="password" id="password" name="password" required
+                        class="w-full rounded-xl border border-[#ead5df] bg-[#fffafd] px-4 py-3 text-sm outline-none focus:border-[#bd6688] focus:ring-2 focus:ring-[#f4d5e1]"
+                        placeholder="Masukkan password">
+                </div>
+
+                <div>
+                    <label for="role" class="mb-2 block text-sm font-medium">Role Pengguna</label>
+                    <select id="role" name="role" required
+                        class="w-full rounded-xl border border-[#ead5df] bg-[#fffafd] px-4 py-3 text-sm outline-none focus:border-[#bd6688] focus:ring-2 focus:ring-[#f4d5e1]">
+                        <option value="">Pilih Role</option>
+                        <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin</option>
+                        <option value="manager" {{ old('role') == 'manager' ? 'selected' : '' }}>Manager</option>
+                        <option value="staff" {{ old('role') == 'staff' ? 'selected' : '' }}>Staff</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-3 border-t border-[#f5e4eb] pt-5">
+                    <a href="{{ route('users.index') }}"
+                        class="rounded-xl border border-[#ead5df] px-5 py-2.5 text-sm font-medium hover:bg-[#fff5f8]">
+                        Batal
+                    </a>
+
+                    <button type="submit"
+                        class="rounded-xl bg-[#bd6688] px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-[#a95778]">
+                        Simpan Pengguna
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </main>
 
 </body>
 </html>

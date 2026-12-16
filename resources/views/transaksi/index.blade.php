@@ -63,7 +63,6 @@
 
                         <div class="max-h-80 overflow-y-auto p-2">
                             @foreach([
-                                'server' => 'Server',
                                 'admin' => 'Admin',
                                 'manager' => 'Manager',
                                 'staff' => 'Staff'
@@ -106,7 +105,7 @@
                             @endforeach
                         </div>
 
-                        @if(in_array(auth()->user()->role, ['admin', 'server']))
+                        @if(in_array(auth()->user()->role, ['admin']))
                             <div class="p-3">
                                 <a href="{{ route('users.index') }}"
                                     class="block rounded-lg bg-[#bd6688] px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#a95778]">
@@ -133,7 +132,7 @@
                     </div>
 
                     {{-- Tambah Transaksi --}}
-                    @if(in_array(auth()->user()->role, ['server', 'manager', 'staff']))
+                    @if(in_array(auth()->user()->role, ['manager', 'staff']))
                         <a href="{{ route('transaksi.create') }}"
                             class="inline-flex items-center rounded-lg bg-[#bd6688] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#a95778] focus:outline-none focus:ring-4 focus:ring-pink-200">
                             + Tambah Transaksi
@@ -239,7 +238,7 @@
                                             $transaksi->status == 'persiapan'
                                         )
 
-                                            @if(in_array(auth()->user()->role, ['server', 'manager', 'staff']))
+                                            @if(in_array(auth()->user()->role, ['manager', 'staff']))
 
                                                 <form action="{{ route('transaksi.konfirmasi', $transaksi->id) }}"
                                                     method="POST"

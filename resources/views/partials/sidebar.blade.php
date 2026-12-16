@@ -22,50 +22,48 @@
         Data Barang
     </a>
 
-    @if(in_array(auth()->user()->role, ['server', 'admin', 'manager']))
-    <a href="{{ route('kategori.index') }}"
-       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('kategori.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
-        <span class="w-5 text-center">🗂️</span>
-        Data Kategori
-    </a>
-    @endif
+    
+<a href="{{ route('kategori.index') }}"
+   class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('kategori.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+    <span class="w-5 text-center">🗂️</span>
+    Data Kategori
+</a>
 
-    <a href="{{ route('supplier.index') }}"
-       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('supplier.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
-        <span class="w-5 text-center">🏢</span>
-        Data Supplier
-    </a>
+<a href="{{ route('supplier.index') }}"
+   class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('supplier.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+    <span class="w-5 text-center">🏢</span>
+    Data Supplier
+</a>
 
-    <a href="{{ route('transaksi.index') }}"
-       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('transaksi.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
-        <span class="w-5 text-center">🔄</span>
-        Transaksi
-    </a>
+<a href="{{ route('transaksi.index') }}"
+   class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('transaksi.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+    <span class="w-5 text-center">🔄</span>
+    Transaksi
+</a>
 
-    <a href="{{ route('stock-opname.index') }}"
-       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('stock-opname.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
-        <span class="w-5 text-center">📋</span>
-        Stock Opname
-    </a>
+<a href="{{ route('stock-opname.index') }}"
+   class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('stock-opname.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+    <span class="w-5 text-center">📋</span>
+    Stock Opname
+</a>
 
-    @if(in_array(auth()->user()->role, ['server', 'admin', 'manager']))
-    <a href="{{ route('laporan.index') }}"
-       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('laporan.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
-        <span class="w-5 text-center">📊</span>
-        Laporan
-    </a>
-    @endif
+<a href="{{ route('laporan.index') }}"
+   class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('laporan.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+    <span class="w-5 text-center">📊</span>
+    Laporan
+</a>
+
 
     {{-- Akun --}}
     <div class="mb-2 mt-5 text-[10px] font-bold tracking-[1.8px]">
         AKUN
     </div>
 
-    <a href="{{ route('profil.index') }}"
-       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('profil.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
-        <span class="w-5 text-center">👤</span>
-        Profil
-    </a>
+   <a href="{{ route('profil.index') }}"
+   class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('profil.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+    <span class="w-5 text-center">👤</span>
+    Profil
+</a>
 
     {{-- Logout --}}
     <form action="{{ route('logout') }}" method="POST" class="mt-auto w-full">

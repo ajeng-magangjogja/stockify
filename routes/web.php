@@ -159,7 +159,7 @@ Route::middleware(['auth'])->group(function () {
 });
    
 // Laporan - Admin dan Manager
-Route::middleware(['auth', 'role:admin,server,manager'])->group(function () {
+Route::middleware(['auth', 'role:admin,server,manager,staff'])->group(function () {
 
     Route::get('/laporan', [LaporanController::class, 'index'])
         ->name('laporan.index');
@@ -219,10 +219,13 @@ Route::middleware(['auth'])->post(
     [AccountSwitchController::class, 'switch']
 )->name('account.switch');
 
-Route::middleware('auth')->group(function () {
+// Profil - khusus Admin
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
     Route::get('/profil', [ProfilController::class, 'index'])
         ->name('profil.index');
 
     Route::put('/profil', [ProfilController::class, 'update'])
         ->name('profil.update');
+
 });

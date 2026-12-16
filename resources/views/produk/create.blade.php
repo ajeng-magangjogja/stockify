@@ -14,11 +14,6 @@
     <main class="min-h-screen ml-[255px] p-8">
         <div class="max-w-4xl mx-auto">
 
-            <a href="{{ route('produk.index') }}"
-               class="inline-flex items-center gap-2 mb-5 rounded-lg bg-pink-100 px-4 py-2 text-sm font-medium text-pink-700 hover:bg-pink-200">
-                ← Kembali ke Data Barang
-            </a>
-
             <div class="mb-6">
                 <h1 class="text-2xl font-semibold text-pink-700">Tambah Barang</h1>
                 <p class="mt-1 text-sm text-gray-500">

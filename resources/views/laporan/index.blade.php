@@ -51,7 +51,6 @@
                         'admin' => 'Admin',
                         'manager' => 'Manager',
                         'staff' => 'Staff',
-                        'server' => 'Server'
                     ] as $role => $label)
 
                         <div class="border-b border-[#f5e5eb] py-2 last:border-0">
@@ -86,7 +85,7 @@
                         </div>
                     @endforeach
 
-                    @if(in_array(auth()->user()->role, ['admin', 'server']))
+                    @if(in_array(auth()->user()->role, ['admin']))
                         <a href="{{ route('users.index') }}"
                             class="mt-2 block rounded-lg bg-[#BD6688] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#a65377]">
                             Edit Manajemen Pengguna

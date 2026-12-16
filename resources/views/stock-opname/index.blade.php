@@ -64,7 +64,6 @@
                             </p>
 
                             @foreach ([
-                                'server' => 'Server',
                                 'admin' => 'Admin',
                                 'manager' => 'Manager',
                                 'staff' => 'Staff'
@@ -93,7 +92,7 @@
                             @endforeach
                         </div>
 
-                        @if(in_array(auth()->user()->role, ['admin', 'server']))
+                        @if(in_array(auth()->user()->role, ['admin']))
                             <div class="p-2">
                                 <a href="{{ route('users.index') }}"
                                     class="block rounded-lg px-3 py-2 text-sm text-[#bd6688] hover:bg-[#fff5f8]">
@@ -118,7 +117,7 @@
                         </p>
                     </div>
 
-                    @if(in_array(auth()->user()->role, ['server', 'manager', 'staff']))
+                    @if(in_array(auth()->user()->role, ['manager', 'staff']))
                         <a href="{{ route('stock-opname.create') }}"
                             class="inline-flex items-center justify-center rounded-xl bg-[#bd6688] px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#a95376]">
                             + Tambah Stock Opname
@@ -158,63 +157,91 @@
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-[#f3dce5]">
+                        <tbody class="divide-y divide-[#f3dce5] text-center">
 
                             @forelse($stockOpnames as $opname)
                                 <tr class="transition hover:bg-[#fffafd]">
 
-                                    <td class="break-words px-2 py-2 text-center sm:px-2">
+                                    <td class="px-2 py-2 text-center sm:px-2">
                                         {{ $loop->iteration }}
                                     </td>
 
-                                    <td class="break-words px-2 py-2 sm:px-2">
+                                    <td class="px-2 py-2 sm:px-2">
                                         {{ $opname->kode_opname }}
                                     </td>
 
-                                    <td class="break-words px-2 py-2 sm:px-2">
+                                    <td class="px-2 py-2 sm:px-2">
                                         {{ $opname->produk->nama_produk ?? '-' }}
                                     </td>
 
-                                    <td class="break-words px-2 py-2 sm:px-2">
+                                    <td class="px-2 py-2 sm:px-2">
                                         {{ $opname->stok_sistem }}
                                     </td>
 
-                                    <td class="break-words px-2 py-2 sm:px-2">
+                                    <td class="px-2 py-2 sm:px-2">
                                         {{ $opname->stok_fisik }}
                                     </td>
 
-                                    <td class="break-words px-2 py-2 sm:px-2">
+                                    <td class="px-2 py-2 sm:px-2">
                                         {{ $opname->selisih }}
                                     </td>
 
-                                    <td class="break-words px-2 py-2 sm:px-2">
+                                    <td class="px-2 py-2 sm:px-2">
                                         {{ $opname->tanggal_opname }}
                                     </td>
 
-                                    <td class="break-words px-2 py-2 sm:px-2">
+                                    <td class="px-2 py-2 sm:px-2">
                                         {{ $opname->user->name ?? '-' }}
                                     </td>
 
-                                    <td class="px-2 py-2 text-center sm:px-2">
-                                        @if(
-                                            $opname->status == 'menunggu' &&
-                                            in_array(auth()->user()->role, ['manager', 'server'])
-                                        )
-                                            <a href="{{ route('stock-opname.edit', $opname->id) }}"
-                                                class="inline-flex rounded-lg bg-[#bd6688] px-2 py-1.5 text-[10px] font-medium text-white transition hover:bg-[#a95376] sm:px-3">
-                                                Kelola
-                                            </a>
-                                        @else
-                                            <span class="inline-block rounded-full px-2 py-1 text-[9px] font-semibold
-                                                {{ $opname->status == 'selesai' || $opname->status == 'dikonfirmasi'
-                                                    ? 'bg-green-100 text-green-700'
-                                                    : ($opname->status == 'ditolak'
-                                                        ? 'bg-red-100 text-red-700'
-                                                        : 'bg-amber-100 text-amber-700') }}">
-                                                {{ ucfirst($opname->status ?? 'menunggu') }}
-                                            </span>
-                                        @endif
-                                    </td>
+                                    
+
+
+<td class="px-2 py-2 text-center sm:px-2">
+    <div class="flex items-center justify-center gap-1">
+
+        {{-- Tombol Kelola hanya saat menunggu --}}
+        @if(
+            $opname->status == 'menunggu' &&
+            in_array(auth()->user()->role, ['manager'])
+        )
+            <a href="{{ route('stock-opname.edit', $opname->id) }}"
+                class="inline-flex rounded-lg bg-[#bd6688] px-2 py-1.5 text-[10px] font-medium text-white transition hover:bg-[#a95376]">
+                Kelola
+            </a>
+        @endif
+
+        {{-- Status --}}
+        @if(!in_array(auth()->user()->role, ['manager']) || $opname->status != 'menunggu')
+            <span class="inline-block rounded-full px-2 py-1 text-[9px] font-semibold
+                {{ $opname->status == 'selesai' || $opname->status == 'dikonfirmasi'
+                    ? 'bg-green-100 text-green-700'
+                    : ($opname->status == 'ditolak'
+                        ? 'bg-red-100 text-red-700'
+                        : 'bg-amber-100 text-amber-700') }}">
+                {{ ucfirst($opname->status ?? 'menunggu') }}
+            </span>
+        @endif
+
+        {{-- Tombol Hapus --}}
+        @if(in_array(auth()->user()->role, ['manager']))
+            <form action="{{ route('stock-opname.destroy', $opname->id) }}"
+                method="POST"
+                onsubmit="return confirm('Yakin ingin menghapus data Stock Opname ini?')">
+                @csrf
+                @method('DELETE')
+
+                <button type="submit"
+                    class="inline-flex rounded-lg bg-[#A95778] px-2 py-1.5 text-[10px] font-medium text-white transition hover:bg-[#8F4564]">
+                    Hapus
+                </button>
+            </form>
+        @endif
+
+    </div>
+</td>
+
+
                                 </tr>
 
                             @empty
