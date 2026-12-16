@@ -3,391 +3,247 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Supplier | Stockify</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #fff5f8;
-            color: #57434c;
-        }
-
-        .card-header {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-    margin-bottom: 22px;
-}
-       .main {
-            margin-left: 255px;
-            padding: 35px;
-        }
-
-        h1 {
-            color: #bd6688;
-            margin-bottom: 8px;
-        }
-
-        .header {
-            margin-bottom: 25px;
-        }
-
-        .content {
-            background: white;
-            padding: 15px;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(190,110,145,0.08);
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        .content h2 {
-            color: #bd6688;
-            margin-bottom: 18px;
-        }
-
-        .btn-tambah {
-            display: inline-block;
-            background: #bd6688;
-            color: white;
-            padding: 11px 18px;
-            border-radius: 8px;
-            text-decoration: none;
-            margin-bottom: 18px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 11px;
-        }
-
-        th, td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #f3dce5;
-            font-size: 11px;
-        }
-
-        th {
-            background: #fff0f5;
-            color: #a95376;
-            white-space: nowrap;
-        }
-        .btn-edit, .btn-hapus {
-            padding: 7px 12px;
-            border: none;
-            border-radius: 6px;
-            text-decoration: none;
-            color: white;
-            cursor: pointer;
-        }
-
-        .btn-edit {
-            background: #d99ab2;
-        }
-
-        .btn-hapus {
-            background: #dc6b7d;
-        }
-
-        .aksi {
-            display: flex;
-            gap: 7px;
-        }
-
-        .alert {
-            background: #e5f6e9;
-            color: #287a3c;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-        }
-
-        .empty {
-            text-align: center;
-            color: #999;
-        }
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: white;
-            padding: 10px 18px;
-            border-radius: 14px;
-            box-shadow: 0 3px 12px rgba(190, 120, 150, 0.08);
-        }
-
-        .avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #f5d1df;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #b45f81;
-            font-weight: bold;
-        }
-
-        .profile-info strong {
-            color: #96536f;
-            font-size: 13px;
-        }
-
-        .profile-info small {
-            display: block;
-            color: #b49aa6;
-            font-size: 11px;
-            margin-top: 3px;
-        }
-        h1 {
-            font-size: 21px;
-        }
-
-        .header p {
-            font-size: 12px;
-        }
-
-        .content h2 {
-            font-size: 16px;
-        }
-
-        .btn-tambah,
-        .btn-edit,
-        .btn-hapus {
-            font-size: 11px;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <title>Data Supplier | STOCKIFY</title>
 </head>
 
-<body>
-@include('partials.akses-alert')
-    <!-- SIDEBAR -->
+<body class="min-h-screen bg-[#fff5f8] font-sans text-[#765464]">
+
+    @include('partials.akses-alert')
     @include('partials.sidebar')
 
-<main class="main">
+    <main class="min-h-screen px-5 py-7 md:ml-[255px] md:px-8 lg:px-10">
 
-    <div class="header" style="display:flex; justify-content:space-between; align-items:center;">
-    <div>
-        <h1>Data Supplier</h1>
-        <p>Kelola informasi pemasok barang Stockify.</p>
-    </div>
-
-    <div class="profile">
-<div style="position: relative; display: inline-block;">
-
-    <button type="button"
-        onclick="document.getElementById('userDropdown').style.display =
-        document.getElementById('userDropdown').style.display === 'block'
-        ? 'none' : 'block';"
-        style="
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 11px 17px;
-            background: #FCE4EC;
-            color: #A95778;
-            border: none;
-            border-radius: 9px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-        ">
-        👤 {{ ucfirst(auth()->user()->role) }}
-<span>⌄</span>
-    </button>
-
-    <div id="userDropdown"
-        style="
-            display: none;
-            position: absolute;
-            top: 48px;
-            right: 0;
-            width: 250px;
-            max-height: 400px;
-            overflow-y: auto;
-            background: white;
-            border: 1px solid #f0dce4;
-            border-radius: 10px;
-            padding: 14px;
-            box-shadow: 0 5px 18px rgba(189,102,136,0.15);
-            z-index: 2000;
-        ">
-
-        <p style="font-size: 13px; font-weight: bold;
-                  color: #A95778; margin-bottom: 12px;">
-            Daftar Akun Pengguna
-        </p>
-
-        @php
-            $roleUsers = \App\Models\User::orderBy('id')
-                ->get()
-                ->groupBy('role');
-        @endphp
-
-        @foreach(['admin' => 'Admin', 'manager' => 'Manager', 'staff' => 'Staff'] as $role => $label)
-
-            <div style="
-                padding: 10px 5px;
-                border-bottom: 1px solid #f5e5eb;
-            ">
-
-                <p style="
-                    font-size: 11px;
-                    color: #a68b98;
-                    margin-bottom: 6px;
-                    font-weight: bold;
-                ">
-                    {{ $label }}
+        {{-- Header --}}
+        <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-[#a95778] md:text-3xl">
+                    Data Supplier
+                </h1>
+                <p class="mt-1 text-sm text-[#a68b98]">
+                    Kelola informasi pemasok barang Stockify.
                 </p>
-
-                @forelse($roleUsers->get($role, collect()) as $account)
-
-                    <form action="{{ route('account.switch', $account->id) }}"
-                          method="POST"
-                          onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
-
-                        @csrf
-
-                        <button type="submit"
-                            @if($account->id === auth()->id()) disabled @endif
-                            style="
-                                width: 100%;
-                                padding: 8px;
-                                text-align: left;
-                                border: none;
-                                border-radius: 6px;
-                                background: {{ $account->id === auth()->id() ? '#FCE4EC' : 'white' }};
-                                color: #765464;
-                                cursor: {{ $account->id === auth()->id() ? 'default' : 'pointer' }};
-                                font-size: 12px;
-                            ">
-
-                            {{ $account->name }}
-
-                            @if($account->id === auth()->id())
-                                ✓ Aktif
-                            @else
-                                →
-                            @endif
-
-                        </button>
-
-                    </form>
-
-                @empty
-
-                    <p style="font-size: 12px; color: #a68b98;">
-                        Belum ada akun.
-                    </p>
-
-                @endforelse
-
             </div>
 
-        @endforeach
+            {{-- Dropdown Pengguna --}}
+            <div class="relative">
+                <button id="userDropdownButton"
+                    data-dropdown-toggle="userDropdown"
+                    data-dropdown-placement="bottom-end"
+                    type="button"
+                    class="inline-flex items-center gap-2 rounded-xl border border-[#f2dce5] bg-white px-4 py-3 text-sm font-semibold text-[#a95778] shadow-sm transition hover:bg-[#fff0f5] focus:outline-none focus:ring-4 focus:ring-[#f5dce6]">
 
-        @if(in_array(auth()->user()->role, ['admin', 'server']))
-            <a href="{{ route('users.index') }}"
-                style="
-                    display: block;
-                    margin-top: 13px;
-                    padding: 10px;
-                    background: #BD6688;
-                    color: white;
-                    text-align: center;
-                    text-decoration: none;
-                    border-radius: 7px;
-                    font-size: 12px;
-                    font-weight: bold;
-                ">
-                Edit Manajemen Pengguna
-            </a>
-        @endif
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#fce4ec]">
+                        👤
+                    </span>
 
-    </div>
-</div>
-    </div>
-</div>
+                    {{ ucfirst(auth()->user()->role) }}
+                    <span>⌄</span>
+                </button>
 
-<section class="content">
+                <div id="userDropdown"
+                    class="z-50 hidden w-72 divide-y divide-[#f5e5eb] rounded-xl border border-[#f2dce5] bg-white shadow-xl">
 
-        <h2>Daftar Supplier</h2>
+                    <div class="px-4 py-3">
+                        <p class="text-sm font-semibold text-[#a95778]">
+                            Daftar Akun Pengguna
+                        </p>
+                        <p class="mt-1 truncate text-xs text-[#a68b98]">
+                            {{ auth()->user()->name }}
+                        </p>
+                    </div>
 
-        @if (session('success'))
-            <div class="alert">
-                {{ session('success') }}
-            </div>
-        @endif
+                    @php
+                        $roleUsers = \App\Models\User::orderBy('id')
+                            ->get()
+                            ->groupBy('role');
+                    @endphp
 
-        <a href="{{ route('supplier.create') }}" class="btn-tambah">
-            + Tambah Supplier
-        </a>
+                    <div class="max-h-80 overflow-y-auto p-2">
+                        @foreach([
+                            'server' => 'Server',
+                            'admin' => 'Admin',
+                            'manager' => 'Manager',
+                            'staff' => 'Staff'
+                        ] as $role => $label)
 
-        <table>
-            <thead>
-                <tr>
-                    <th>No</th>
-                    <th>Nama Supplier</th>
-                    <th>Nama Kontak</th>
-                    <th>Telepon</th>
-                    <th>Email</th>
-                    <th>Alamat</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
+                            <div class="border-b border-[#f7eaf0] px-2 py-2 last:border-0">
 
-            <tbody>
-                @forelse ($suppliers as $supplier)
-                    <tr>
-                        <td>{{ $loop->iteration }}</td>
-                        <td>{{ $supplier->nama_supplier }}</td>
-                        <td>{{ $supplier->nama_kontak ?? '-' }}</td>
-                        <td>{{ $supplier->telepon ?? '-' }}</td>
-                        <td>{{ $supplier->email ?? '-' }}</td>
-                        <td>{{ $supplier->alamat ?? '-' }}</td>
+                                <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#b18b9d]">
+                                    {{ $label }}
+                                </p>
 
-                        <td>
-                            <div class="aksi">
-                                <a href="{{ route('supplier.edit', $supplier->id) }}"
-                                   class="btn-edit">
-                                    Edit
-                                </a>
+                                @forelse($roleUsers->get($role, collect()) as $account)
 
-                                <form action="{{ route('supplier.destroy', $supplier->id) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Yakin ingin menghapus supplier ini?')">
-                                    @csrf
-                                    @method('DELETE')
+                                    <form action="{{ route('account.switch', $account->id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
 
-                                    <button type="submit" class="btn-hapus">
-                                        Hapus
-                                    </button>
-                                </form>
+                                        @csrf
+
+                                        <button type="submit"
+                                            @disabled($account->id === auth()->id())
+                                            class="mb-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition
+                                            {{ $account->id === auth()->id() ? 'bg-[#fce4ec] font-semibold text-[#a95778]' : 'text-[#765464] hover:bg-[#fff3f7]' }}">
+
+                                            <span>{{ $account->name }}</span>
+
+                                            <span>
+                                                {{ $account->id === auth()->id() ? '✓ Aktif' : '→' }}
+                                            </span>
+                                        </button>
+                                    </form>
+
+                                @empty
+                                    <p class="px-3 py-1 text-xs text-[#b49aa6]">
+                                        Belum ada akun.
+                                    </p>
+                                @endforelse
+
                             </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="empty">
-                            Belum ada data supplier.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                        @endforeach
+                    </div>
 
-    </section>
+                    @if(in_array(auth()->user()->role, ['admin', 'server']))
+                        <div class="p-3">
+                            <a href="{{ route('users.index') }}"
+                                class="block rounded-lg bg-[#bd6688] px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#a95778]">
+                                Edit Manajemen Pengguna
+                            </a>
+                        </div>
+                    @endif
 
-</main>
+                </div>
+            </div>
+        </header>
+
+        {{-- Daftar Supplier --}}
+        <section class="overflow-hidden rounded-2xl border border-[#f8e6ed] bg-white p-5 shadow-sm md:p-6">
+
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-[#a95778]">
+                        Daftar Supplier
+                    </h2>
+                    <p class="mt-1 text-xs text-[#b49aa6]">
+                        Informasi seluruh pemasok barang yang terdaftar.
+                    </p>
+                </div>
+
+                {{-- Tambah Supplier --}}
+                @if(in_array(auth()->user()->role, ['server', 'admin']))
+                    <a href="{{ route('supplier.create') }}"
+                        class="inline-flex items-center rounded-lg bg-[#bd6688] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#a95778] focus:outline-none focus:ring-4 focus:ring-pink-200">
+                        + Tambah Supplier
+                    </a>
+                @endif
+            </div>
+
+            {{-- Notifikasi --}}
+            @if(session('success'))
+                <div class="mb-5 flex items-center rounded-lg bg-green-50 p-4 text-sm text-green-700"
+                    role="alert">
+                    <span class="mr-2">✓</span>
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            {{-- Tabel --}}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[850px] text-left text-xs text-[#806776]">
+
+                    <thead class="bg-[#fdf0f5] text-[11px] uppercase tracking-wide text-[#a95778]">
+                        <tr>
+                            <th class="whitespace-nowrap px-3 py-3">No</th>
+                            <th class="whitespace-nowrap px-3 py-3">Nama Supplier</th>
+                            <th class="whitespace-nowrap px-3 py-3">Nama Kontak</th>
+                            <th class="whitespace-nowrap px-3 py-3">Telepon</th>
+                            <th class="whitespace-nowrap px-3 py-3">Email</th>
+                            <th class="whitespace-nowrap px-3 py-3">Alamat</th>
+
+                            @if(in_array(auth()->user()->role, ['server', 'admin']))
+                                <th class="whitespace-nowrap px-3 py-3 text-center">Aksi</th>
+                            @endif
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @forelse($suppliers as $supplier)
+
+                            <tr class="border-b border-[#f7eaf0] bg-white transition hover:bg-[#fff9fb]">
+
+                                <td class="whitespace-nowrap px-3 py-3">
+                                    {{ $loop->iteration }}
+                                </td>
+
+                                <td class="px-3 py-3 font-medium text-[#765464]">
+                                    {{ $supplier->nama_supplier }}
+                                </td>
+
+                                <td class="px-3 py-3">
+                                    {{ $supplier->nama_kontak ?? '-' }}
+                                </td>
+
+                                <td class="whitespace-nowrap px-3 py-3">
+                                    {{ $supplier->telepon ?? '-' }}
+                                </td>
+
+                                <td class="px-3 py-3">
+                                    {{ $supplier->email ?? '-' }}
+                                </td>
+
+                                <td class="px-3 py-3">
+                                    {{ $supplier->alamat ?? '-' }}
+                                </td>
+
+                                @if(in_array(auth()->user()->role, ['server', 'admin']))
+                                    <td class="px-3 py-3">
+                                        <div class="flex items-center justify-center gap-2">
+
+                                            <a href="{{ route('supplier.edit', $supplier->id) }}"
+                                                class="rounded-lg bg-[#d99ab2] px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-[#c47c99]">
+                                                Edit
+                                            </a>
+
+                                            <form action="{{ route('supplier.destroy', $supplier->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Yakin ingin menghapus supplier ini?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit"
+                                                    class="rounded-lg bg-[#dc6b7d] px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-[#c95469]">
+                                                    Hapus
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                @endif
+
+                            </tr>
+
+                        @empty
+                            <tr>
+                                <td colspan="{{ in_array(auth()->user()->role, ['server', 'admin']) ? 7 : 6 }}"
+                                    class="px-4 py-10 text-center text-sm text-[#b49aa6]">
+                                    Belum ada data supplier.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+
+                </table>
+            </div>
+        </section>
+
+        {{-- Footer --}}
+        <footer class="py-8 text-center text-xs text-[#b49aa6]">
+            © 2026 STOCKIFY. All Rights Reserved. ♡
+        </footer>
+
+    </main>
 
 </body>
 </html>

@@ -3,157 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Supplier | Stockify</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #fff5f8;
-            color: #57434c;
-        }
-
-        .main {
-            max-width: 850px;
-            margin: 40px auto;
-            padding: 25px;
-        }
-
-        h1 {
-            color: #bd6688;
-            margin-bottom: 10px;
-        }
-
-        .back-button {
-            background: #f5e5ec;
-            color: #92536e;
-            padding: 11px 20px;
-            border-radius: 7px;
-            text-decoration: none;
-            font-size: 13px;
-        }
-
-        .content {
-            background: white;
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(190,110,145,0.08);
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-
-        input, textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #eccbd8;
-            border-radius: 8px;
-            outline: none;
-        }
-
-        input:focus, textarea:focus {
-            border-color: #bd6688;
-        }
-
-        .btn {
-            background: #bd6688;
-            color: white;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            background: #a95376;
-        }
-
-        .error {
-            color: red;
-            margin-bottom: 15px;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <title>Tambah Supplier | STOCKIFY</title>
 </head>
 
-<body>
-@include('partials.akses-alert')
-<main class="main">
+<body class="min-h-screen bg-[#fff5f8] font-sans text-[#765464]">
 
-    <h1>Tambah Supplier</h1>
-    <p>Masukkan informasi supplier baru Stockify.</p>
+    @include('partials.akses-alert')
+    @include('partials.sidebar')
 
-    <section class="content">
+    <main class="min-h-screen px-5 py-7 md:ml-[255px] md:px-8 lg:px-10">
 
-        @if ($errors->any())
-            <div class="error">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <div class="mx-auto max-w-3xl">
 
-        <form action="{{ route('supplier.store') }}" method="POST">
-            @csrf
+            <div class="mb-6">
 
-            <div class="form-group">
-                <label>Nama Supplier</label>
-                <input type="text" name="nama_supplier"
-                    value="{{ old('nama_supplier') }}"
-                    placeholder="Masukkan nama supplier" required>
+                <h1 class="mt-5 text-2xl font-semibold text-[#bd6688]">
+                    Tambah Supplier
+                </h1>
+                <p class="mt-1 text-sm text-[#a68b98]">
+                    Masukkan informasi supplier baru Stockify.
+                </p>
             </div>
 
-            <div class="form-group">
-                <label>Nama Kontak</label>
-                <input type="text" name="nama_kontak"
-                    value="{{ old('nama_kontak') }}"
-                    placeholder="Masukkan nama kontak">
-            </div>
+            <section class="rounded-2xl border border-[#f2dce5] bg-white p-5 shadow-sm sm:p-7">
 
-            <div class="form-group">
-                <label>Telepon</label>
-                <input type="text" name="telepon"
-                    value="{{ old('telepon') }}"
-                    placeholder="Masukkan nomor telepon">
-            </div>
+                @if ($errors->any())
+                    <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                        <p class="mb-2 font-semibold">Periksa kembali data berikut:</p>
+                        <ul class="list-inside list-disc space-y-1">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" name="email"
-                    value="{{ old('email') }}"
-                    placeholder="Masukkan email">
-            </div>
+                <form action="{{ route('supplier.store') }}" method="POST" class="space-y-5">
+                    @csrf
 
-            <div class="form-group">
-                <label>Alamat</label>
-                <textarea name="alamat" rows="4"
-                    placeholder="Masukkan alamat supplier">{{ old('alamat') }}</textarea>
-            </div>
+                    <div>
+                        <label for="nama_supplier" class="mb-2 block text-sm font-medium text-[#765464]">
+                            Nama Supplier <span class="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="nama_supplier"
+                            name="nama_supplier"
+                            value="{{ old('nama_supplier') }}"
+                            placeholder="Masukkan nama supplier"
+                            required
+                            class="block w-full rounded-lg border border-[#eccbd8] bg-white p-3 text-sm text-[#765464] outline-none transition focus:border-[#bd6688] focus:ring-2 focus:ring-[#bd6688]/20"
+                        >
+                    </div>
 
-            <button type="submit" class="btn">
-                Simpan Supplier
-            </button>
-            <a href="{{ route('stock-opname.index') }}" class="back-button">
-                        Kembali
-                    </a>
-        </form>
+                    <div>
+                        <label for="nama_kontak" class="mb-2 block text-sm font-medium text-[#765464]">
+                            Nama Kontak
+                        </label>
+                        <input
+                            type="text"
+                            id="nama_kontak"
+                            name="nama_kontak"
+                            value="{{ old('nama_kontak') }}"
+                            placeholder="Masukkan nama kontak"
+                            class="block w-full rounded-lg border border-[#eccbd8] bg-white p-3 text-sm text-[#765464] outline-none transition focus:border-[#bd6688] focus:ring-2 focus:ring-[#bd6688]/20"
+                        >
+                    </div>
 
-    </section>
+                    <div>
+                        <label for="telepon" class="mb-2 block text-sm font-medium text-[#765464]">
+                            Telepon
+                        </label>
+                        <input
+                            type="text"
+                            id="telepon"
+                            name="telepon"
+                            value="{{ old('telepon') }}"
+                            placeholder="Masukkan nomor telepon"
+                            class="block w-full rounded-lg border border-[#eccbd8] bg-white p-3 text-sm text-[#765464] outline-none transition focus:border-[#bd6688] focus:ring-2 focus:ring-[#bd6688]/20"
+                        >
+                    </div>
 
-</main>
+                    <div>
+                        <label for="email" class="mb-2 block text-sm font-medium text-[#765464]">
+                            Email
+                        </label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value="{{ old('email') }}"
+                            placeholder="Masukkan email"
+                            class="block w-full rounded-lg border border-[#eccbd8] bg-white p-3 text-sm text-[#765464] outline-none transition focus:border-[#bd6688] focus:ring-2 focus:ring-[#bd6688]/20"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="alamat" class="mb-2 block text-sm font-medium text-[#765464]">
+                            Alamat
+                        </label>
+                        <textarea
+                            id="alamat"
+                            name="alamat"
+                            rows="4"
+                            placeholder="Masukkan alamat supplier"
+                            class="block w-full resize-none rounded-lg border border-[#eccbd8] bg-white p-3 text-sm text-[#765464] outline-none transition focus:border-[#bd6688] focus:ring-2 focus:ring-[#bd6688]/20"
+                        >{{ old('alamat') }}</textarea>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-3 border-t border-[#f5e5ec] pt-5">
+                        <a href="{{ route('supplier.index') }}"
+                           class="rounded-lg bg-[#f5e5ec] px-5 py-2.5 text-sm font-medium text-[#92536e] transition hover:bg-[#efd5e0]">
+                            Batal
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="rounded-lg bg-[#bd6688] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#a95376] focus:outline-none focus:ring-4 focus:ring-[#bd6688]/30"
+                        >
+                            Simpan Supplier
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+
+        </div>
+    </main>
 
 </body>
 </html>

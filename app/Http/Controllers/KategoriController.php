@@ -23,10 +23,12 @@ class KategoriController extends Controller
     {
         $request->validate([
             'nama_kategori' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
         ]);
 
         Kategori::create([
             'nama_kategori' => $request->nama_kategori,
+            'deskripsi' => $request->deskripsi,
         ]);
 
         return redirect()->route('kategori.index')
@@ -44,12 +46,14 @@ class KategoriController extends Controller
     {
         $request->validate([
             'nama_kategori' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
         ]);
 
         $kategori = Kategori::findOrFail($id);
 
         $kategori->update([
             'nama_kategori' => $request->nama_kategori,
+            'deskripsi' => $request->deskripsi,
         ]);
 
         return redirect()->route('kategori.index')

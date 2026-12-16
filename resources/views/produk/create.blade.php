@@ -4,213 +4,166 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Barang | Stockify</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #fff5f8;
-            color: #57434c;
-        }
-
-        .main {
-            max-width: 850px;
-            margin: 40px auto;
-            padding: 25px;
-        }
-
-        h1 {
-            color: #bd6688;
-            margin-bottom: 10px;
-        }
-
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #bd6688;
-            text-decoration: none;
-        }
-
-        .content {
-            background: white;
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(190,110,145,0.08);
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #eccbd8;
-            border-radius: 8px;
-            outline: none;
-        }
-
-        input:focus, select:focus {
-            border-color: #bd6688;
-        }
-
-        .btn {
-            background: #bd6688;
-            color: white;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            background: #a95376;
-        }
-
-        .error {
-            color: red;
-            margin-bottom: 15px;
-        }
-        .btn-back {
-    display: inline-block !important;
-position: static !important;
-margin-bottom: 15px !important;
-padding: 7px 10px;
-background: #fce4ec;
-color: #a95778;
-text-decoration: none;
-border-radius: 6px;
-font-size: 13px;
-font-weight: bold;
-}
-
-.btn-back:hover {
-    background: #f8d2df;
-}
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body>
+<body class="bg-pink-50 text-gray-700">
     @include('partials.akses-alert')
-<main class="main">
+    @include('partials.sidebar')
 
-     <a href="{{ route('dashboard') }}" class="btn-back">
-    ← Kembali ke Stockify
-</a>
+    <main class="min-h-screen ml-[255px] p-8">
+        <div class="max-w-4xl mx-auto">
 
-    <h1>Tambah Barang</h1>
-    <p>Masukkan informasi barang baru Stockify.</p>
+            <a href="{{ route('produk.index') }}"
+               class="inline-flex items-center gap-2 mb-5 rounded-lg bg-pink-100 px-4 py-2 text-sm font-medium text-pink-700 hover:bg-pink-200">
+                ← Kembali ke Data Barang
+            </a>
 
-    <section class="content">
-
-        @if ($errors->any())
-            <div class="error">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <form action="{{ route('produk.store') }}" method="POST">
-            @csrf
-
-            <div class="form-group">
-                <label>Kode Barang</label>
-                <input type="text" name="kode_produk"
-                    value="{{ old('kode_produk') }}"
-                    placeholder="Contoh: A-801" required>
+            <div class="mb-6">
+                <h1 class="text-2xl font-semibold text-pink-700">Tambah Barang</h1>
+                <p class="mt-1 text-sm text-gray-500">
+                    Masukkan informasi barang baru Stockify.
+                </p>
             </div>
 
-            <div class="form-group">
-                <label>Nama Barang</label>
-                <input type="text" name="nama_produk"
-                    value="{{ old('nama_produk') }}"
-                    placeholder="Masukkan nama barang" required>
-            </div>
+            <section class="rounded-2xl bg-white p-7 shadow-sm border border-pink-100">
 
-            <div class="form-group">
-                <label>Kategori</label>
-                <select name="kategori_id" required>
-                    <option value="">Pilih Kategori</option>
+                @if ($errors->any())
+                    <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                        <p class="mb-2 font-semibold">Periksa kembali data berikut:</p>
+                        <ul class="list-disc pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-                    @foreach ($kategoris as $kategori)
-                        <option value="{{ $kategori->id }}"
-                            {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>
-                            {{ $kategori->nama_kategori }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
+                <form action="{{ route('produk.store') }}" method="POST">
+                    @csrf
 
-            <div class="form-group">
-                <label>Stok</label>
-                <input type="number" name="stok"
-                    value="{{ old('stok', 0) }}" min="0" required>
-            </div>
+                    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
-            <div class="form-group">
-    <label>Stok Minimum</label>
-    <input type="number" name="stok_minimum" min="0" value="{{ old('stok_minimum', 5) }}" required>
-</div>
+                        <div>
+                            <label for="kode_produk" class="mb-2 block text-sm font-medium text-gray-700">
+                                Kode Barang
+                            </label>
+                            <input type="text" id="kode_produk" name="kode_produk"
+                                value="{{ old('kode_produk') }}"
+                                placeholder="Contoh: A-801" required
+                                class="w-full rounded-lg border border-pink-200 bg-white p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                        </div>
 
-            <div class="form-group">
-                <label>Satuan</label>
-                <input type="text" name="satuan"
-                    value="{{ old('satuan') }}"
-                    placeholder="Contoh: pcs, box, kg" required>
-            </div>
+                        <div>
+                            <label for="nama_produk" class="mb-2 block text-sm font-medium text-gray-700">
+                                Nama Barang
+                            </label>
+                            <input type="text" id="nama_produk" name="nama_produk"
+                                value="{{ old('nama_produk') }}"
+                                placeholder="Masukkan nama barang" required
+                                class="w-full rounded-lg border border-pink-200 p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                        </div>
 
-            <div class="form-group">
-                <label>Harga</label>
-                <input type="number" name="harga"
-                    value="{{ old('harga') }}"
-                    min="0" step="0.01" required>
-            </div>
+                        <div>
+                            <label for="kategori_id" class="mb-2 block text-sm font-medium text-gray-700">
+                                Kategori
+                            </label>
+                            <select id="kategori_id" name="kategori_id" required
+                                class="w-full rounded-lg border border-pink-200 bg-white p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                                <option value="">Pilih Kategori</option>
+                                @foreach ($kategoris as $kategori)
+                                    <option value="{{ $kategori->id }}"
+                                        {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>
+                                        {{ $kategori->nama_kategori }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
 
-            <div class="form-group">
-                <label>Ukuran</label>
-                <input type="text" name="ukuran"
-                    value="{{ old('ukuran') }}"
-                    placeholder="Contoh: S, M, L, XL">
-            </div>
+                        <div>
+                            <label for="stok" class="mb-2 block text-sm font-medium text-gray-700">
+                                Stok
+                            </label>
+                            <input type="number" id="stok" name="stok"
+                                value="{{ old('stok', 0) }}" min="0" required
+                                class="w-full rounded-lg border border-pink-200 p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                        </div>
 
-            <div class="form-group">
-                <label>Warna</label>
-                <input type="text" name="warna"
-                    value="{{ old('warna') }}"
-                    placeholder="Contoh: Merah, Hitam, Putih">
-            </div>
+                        <div>
+                            <label for="stok_minimum" class="mb-2 block text-sm font-medium text-gray-700">
+                                Stok Minimum
+                            </label>
+                            <input type="number" id="stok_minimum" name="stok_minimum"
+                                value="{{ old('stok_minimum', 5) }}" min="0" required
+                                class="w-full rounded-lg border border-pink-200 p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                        </div>
 
-            <div class="form-group">
-                <label>Berat</label>
-                <input type="number" name="berat"
-                    value="{{ old('berat') }}"
-                    min="0" step="0.01"
-                    placeholder="Masukkan berat">
-            </div>
+                        <div>
+                            <label for="satuan" class="mb-2 block text-sm font-medium text-gray-700">
+                                Satuan
+                            </label>
+                            <input type="text" id="satuan" name="satuan"
+                                value="{{ old('satuan') }}"
+                                placeholder="Contoh: pcs, box, kg" required
+                                class="w-full rounded-lg border border-pink-200 p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                        </div>
 
-            <button type="submit" class="btn">
-                Simpan Barang
-            </button>
+                        <div>
+                            <label for="harga" class="mb-2 block text-sm font-medium text-gray-700">
+                                Harga
+                            </label>
+                            <input type="number" id="harga" name="harga"
+                                value="{{ old('harga') }}" min="0" step="0.01" required
+                                class="w-full rounded-lg border border-pink-200 p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                        </div>
 
-        </form>
+                        <div>
+                            <label for="ukuran" class="mb-2 block text-sm font-medium text-gray-700">
+                                Ukuran
+                            </label>
+                            <input type="text" id="ukuran" name="ukuran"
+                                value="{{ old('ukuran') }}"
+                                placeholder="Contoh: S, M, L, XL"
+                                class="w-full rounded-lg border border-pink-200 p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                        </div>
 
-    </section>
+                        <div>
+                            <label for="warna" class="mb-2 block text-sm font-medium text-gray-700">
+                                Warna
+                            </label>
+                            <input type="text" id="warna" name="warna"
+                                value="{{ old('warna') }}"
+                                placeholder="Contoh: Merah, Hitam, Putih"
+                                class="w-full rounded-lg border border-pink-200 p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                        </div>
 
-</main>
+                        <div>
+                            <label for="berat" class="mb-2 block text-sm font-medium text-gray-700">
+                                Berat
+                            </label>
+                            <input type="number" id="berat" name="berat"
+                                value="{{ old('berat') }}" min="0" step="0.01"
+                                placeholder="Masukkan berat"
+                                class="w-full rounded-lg border border-pink-200 p-3 text-sm focus:border-pink-500 focus:ring-pink-300">
+                        </div>
 
+                    </div>
+
+                    <div class="mt-7 flex justify-end gap-3 border-t border-pink-100 pt-5">
+                        <a href="{{ route('produk.index') }}"
+                           class="rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50">
+                            Batal
+                        </a>
+
+                        <button type="submit"
+                            class="rounded-lg bg-pink-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-pink-700 focus:ring-4 focus:ring-pink-200">
+                            Simpan Barang
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+        </div>
+    </main>
 </body>
 </html>

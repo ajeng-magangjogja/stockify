@@ -24,7 +24,7 @@ class SupplierController extends Controller
     // Menyimpan supplier baru
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nama_supplier' => 'required|string|max:255',
             'nama_kontak' => 'nullable|string|max:255',
             'telepon' => 'nullable|string|max:20',
@@ -32,7 +32,7 @@ class SupplierController extends Controller
             'email' => 'nullable|email|max:255',
         ]);
 
-        Supplier::create($request->all());
+        Supplier::create($validated);
 
         return redirect()->route('supplier.index')
             ->with('success', 'Supplier berhasil ditambahkan!');
@@ -47,7 +47,7 @@ class SupplierController extends Controller
     // Memperbarui supplier
     public function update(Request $request, Supplier $supplier)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nama_supplier' => 'required|string|max:255',
             'nama_kontak' => 'nullable|string|max:255',
             'telepon' => 'nullable|string|max:20',
@@ -55,7 +55,7 @@ class SupplierController extends Controller
             'email' => 'nullable|email|max:255',
         ]);
 
-        $supplier->update($request->all());
+        $supplier->update($validated);
 
         return redirect()->route('supplier.index')
             ->with('success', 'Supplier berhasil diperbarui!');

@@ -98,32 +98,49 @@ Route::middleware(['auth'])->group(function () {
 
 });
 
-    // Data Supplier
+    
+
+// Data Supplier
 Route::middleware(['auth'])->group(function () {
 
+    // Admin, Manager, dan Server boleh melihat supplier
     Route::get('/supplier', [SupplierController::class, 'index'])
         ->middleware('role:admin,manager,server')
         ->name('supplier.index');
 
-    Route::resource('supplier', SupplierController::class)
-        ->except(['index'])
-        ->middleware('role:admin,server');
+    // Admin dan Server boleh menambah supplier
+    Route::get('/supplier/create', [SupplierController::class, 'create'])
+        ->middleware('role:admin,server')
+        ->name('supplier.create');
+
+    Route::post('/supplier', [SupplierController::class, 'store'])
+        ->middleware('role:admin,server')
+        ->name('supplier.store');
+
+    // Admin dan Server boleh mengedit supplier
+    Route::get('/supplier/{supplier}/edit', [SupplierController::class, 'edit'])
+        ->middleware('role:admin,server')
+        ->name('supplier.edit');
+
+    Route::put('/supplier/{supplier}', [SupplierController::class, 'update'])
+        ->middleware('role:admin,server')
+        ->name('supplier.update');
+
+    // Admin dan Server boleh menghapus supplier
+    Route::delete('/supplier/{supplier}', [SupplierController::class, 'destroy'])
+        ->middleware('role:admin,server')
+        ->name('supplier.destroy');
 
 });
 
+
 // Transaksi
 Route::middleware(['auth'])->group(function () {
-
-    // Semua role boleh melihat transaksi
     Route::get('/transaksi', [TransaksiController::class, 'index'])
         ->middleware('role:admin,manager,staff,server')
         ->name('transaksi.index');
 
-    Route::get('/transaksi/{transaksi}', [TransaksiController::class, 'show'])
-        ->middleware('role:admin,manager,staff,server')
-        ->name('transaksi.show');
-
-    // Manager dan Staff boleh menambah transaksi
+    // Tambah transaksi harus diletakkan sebelum route detail
     Route::get('/transaksi/create', [TransaksiController::class, 'create'])
         ->middleware('role:manager,staff,server')
         ->name('transaksi.create');
@@ -132,11 +149,13 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('role:manager,staff,server')
         ->name('transaksi.store');
 
-    // Manager dan Staff boleh mengonfirmasi transaksi
     Route::post('/transaksi/{id}/konfirmasi', [TransaksiController::class, 'konfirmasi'])
         ->middleware('role:manager,staff,server')
         ->name('transaksi.konfirmasi');
 
+    Route::get('/transaksi/{transaksi}', [TransaksiController::class, 'show'])
+        ->middleware('role:admin,manager,staff,server')
+        ->name('transaksi.show');
 });
    
 // Laporan - Admin dan Manager

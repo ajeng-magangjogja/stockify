@@ -1,144 +1,79 @@
-<style>
-    .sidebar {
-        width: 255px;
-        height: 100vh;
-        position: fixed;
-        left: 0;
-        top: 0;
-        z-index: 1000;
-        padding: 22px 20px;
-        background: linear-gradient(180deg, #D98EAA, #C97898);
-        color: white;
-        box-shadow: 3px 0 15px rgba(180, 100, 130, 0.12);
-        display: flex;
-        flex-direction: column;
-        box-sizing: border-box;
-    }
+<aside class="fixed left-0 top-0 z-40 flex h-screen w-[255px] flex-col bg-gradient-to-b from-[#D98EAA] to-[#C97898] px-5 py-[22px] text-white shadow-[3px_0_15px_rgba(180,100,130,0.12)]">
 
-    .sidebar .logo {
-        text-align: center;
-        font-size: 23px;
-        font-weight: bold;
-        letter-spacing: 2px;
-        margin-bottom: 25px;
-    }
-
-    .sidebar .logo span {
-        font-size: 28px;
-    }
-
-    .sidebar .menu-title {
-        font-size: 10px;
-        font-weight: bold;
-        letter-spacing: 1.8px;
-        margin: 12px 0 9px;
-    }
-
-    .sidebar a {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 12px;
-        margin-bottom: 5px;
-        color: white;
-        text-decoration: none;
-        border-radius: 11px;
-        font-size: 13px;
-        transition: 0.2s;
-    }
-
-    .sidebar a span {
-        width: 20px;
-        text-align: center;
-    }
-
-    .sidebar a:hover,
-    .sidebar a.active {
-        background: white;
-        color: #BD6688;
-        transform: translateX(3px);
-    }
-
-    .logout-form {
-        margin-top: auto;
-        width: 100%;
-    }
-
-    .logout-button {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 12px;
-        border: none;
-        background: transparent;
-        color: white;
-        text-align: left;
-        font-size: 13px;
-        cursor: pointer;
-        border-radius: 11px;
-        transition: 0.2s;
-    }
-
-    .logout-button:hover {
-        background: white;
-        color: #BD6688;
-    }
-</style>
-
-<aside class="sidebar">
-
-    <div class="logo">
-        <span>🌸</span> STOCKIFY
+    {{-- Logo --}}
+    <div class="mb-[25px] text-center text-[23px] font-bold tracking-[2px]">
+        <span class="text-[28px]">🌸</span> STOCKIFY
     </div>
 
-    <div class="menu-title">MENU UTAMA</div>
+    {{-- Menu Utama --}}
+    <div class="mb-2 mt-3 text-[10px] font-bold tracking-[1.8px]">
+        MENU UTAMA
+    </div>
 
     <a href="{{ route('dashboard') }}"
-       class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-        <span>⌂</span> Dashboard
+       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('dashboard') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+        <span class="w-5 text-center">⌂</span>
+        Dashboard
     </a>
 
     <a href="{{ route('produk.index') }}"
-       class="{{ request()->routeIs('produk.*') ? 'active' : '' }}">
-        <span>📦</span> Data Barang
+       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('produk.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+        <span class="w-5 text-center">📦</span>
+        Data Barang
     </a>
 
+    @if(in_array(auth()->user()->role, ['server', 'admin', 'manager']))
     <a href="{{ route('kategori.index') }}"
-       class="{{ request()->routeIs('kategori.*') ? 'active' : '' }}">
-        <span>🗂️</span> Data Kategori
+       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('kategori.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+        <span class="w-5 text-center">🗂️</span>
+        Data Kategori
     </a>
+    @endif
 
     <a href="{{ route('supplier.index') }}"
-       class="{{ request()->routeIs('supplier.*') ? 'active' : '' }}">
-        <span>🏢</span> Data Supplier
+       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('supplier.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+        <span class="w-5 text-center">🏢</span>
+        Data Supplier
     </a>
 
     <a href="{{ route('transaksi.index') }}"
-       class="{{ request()->routeIs('transaksi.*') ? 'active' : '' }}">
-        <span>🔄</span> Transaksi
+       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('transaksi.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+        <span class="w-5 text-center">🔄</span>
+        Transaksi
     </a>
 
     <a href="{{ route('stock-opname.index') }}"
-       class="{{ request()->routeIs('stock-opname.*') ? 'active' : '' }}">
-        <span>📋</span> Stock Opname
+       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('stock-opname.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+        <span class="w-5 text-center">📋</span>
+        Stock Opname
     </a>
 
+    @if(in_array(auth()->user()->role, ['server', 'admin', 'manager']))
     <a href="{{ route('laporan.index') }}"
-       class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-        <span>📊</span> Laporan
+       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('laporan.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+        <span class="w-5 text-center">📊</span>
+        Laporan
     </a>
-    <div class="menu-title">AKUN</div>
+    @endif
+
+    {{-- Akun --}}
+    <div class="mb-2 mt-5 text-[10px] font-bold tracking-[1.8px]">
+        AKUN
+    </div>
 
     <a href="{{ route('profil.index') }}"
-       class="{{ request()->routeIs('profil.*') ? 'active' : '' }}">
-        <span>👤</span> Profil
+       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#BD6688] {{ request()->routeIs('profil.*') ? 'translate-x-[3px] bg-white text-[#BD6688]' : 'text-white' }}">
+        <span class="w-5 text-center">👤</span>
+        Profil
     </a>
 
-    <form action="{{ route('logout') }}" method="POST" class="logout-form">
+    {{-- Logout --}}
+    <form action="{{ route('logout') }}" method="POST" class="mt-auto w-full">
         @csrf
-        <button type="submit" class="logout-button">
-            <span>↪</span> Keluar
+        <button type="submit"
+            class="flex w-full items-center gap-3 rounded-xl border-0 bg-transparent px-3 py-2.5 text-left text-[13px] text-white transition hover:bg-white hover:text-[#BD6688]">
+            <span class="w-5 text-center">↪</span>
+            Keluar
         </button>
     </form>
 

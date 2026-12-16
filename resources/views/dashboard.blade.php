@@ -1,560 +1,161 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <title>Dashboard | STOCKIFY</title>
-
-    <style> {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-        }
-
-        body {
-            background: #fff5f8;
-            color: #765464;
-            min-height: 100vh;
-            font-size: 13px;
-}
-
-        /* MAIN CONTENT */
-        .main {
-            margin-left: 255px;
-            padding: 30px 35px;
-        }
-
-        /* HEADER */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            gap: 15px;
-        }
-
-        .header h1 {
-            font-size: 27px;
-            color: #a95778;
-        }
-
-        .header p {
-            color: #a68b98;
-            font-size: 13px;
-            margin-top: 6px;
-        }
-
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: white;
-            padding: 10px 18px;
-            border-radius: 14px;
-            box-shadow: 0 3px 12px rgba(190, 120, 150, 0.08);
-        }
-
-        .avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #f5d1df;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #b45f81;
-            font-weight: bold;
-        }
-
-        .profile-info strong {
-            color: #96536f;
-            font-size: 13px;
-        }
-
-        .profile-info small {
-            display: block;
-            color: #b49aa6;
-            font-size: 11px;
-            margin-top: 3px;
-        }
-
-        /* WELCOME */
-        .welcome {
-            padding: 30px;
-            border-radius: 20px;
-            background: linear-gradient(120deg, #d98eaa, #edb5c9);
-            color: white;
-            margin-bottom: 28px;
-            box-shadow: 0 7px 20px rgba(195, 111, 145, 0.15);
-        }
-
-        .welcome h2 {
-            font-size: 23px;
-            margin-bottom: 10px;
-        }
-
-        .welcome p {
-            font-size: 14px;
-            line-height: 1.7;
-            max-width: 600px;
-        }
-
-        /* STATISTICS */
-        .section-title {
-            color: #a95778;
-            font-size: 18px;
-            margin-bottom: 17px;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-            margin-bottom: 30px;
-        }
-
-        .stat-card {
-            background: white;
-            padding: 22px;
-            border-radius: 17px;
-            box-shadow: 0 4px 15px rgba(190, 120, 150, 0.07);
-            border: 1px solid #f8e6ed;
-            transition: 0.3s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-4px);
-        }
-
-        .stat-icon {
-            width: 43px;
-            height: 43px;
-            background: #fbe8ef;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 21px;
-            margin-bottom: 16px;
-        }
-
-        .stat-card p {
-            font-size: 13px;
-            color: #a58b97;
-            margin-bottom: 9px;
-        }
-
-        .stat-card h2 {
-            font-size: 19px;
-            color: #bd6f8e;
-        }
-
-        /* CONTENT GRID */
-        .content-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 20px;
-        }
-
-        .panel {
-            background: white;
-            border-radius: 17px;
-            padding: 23px;
-            box-shadow: 0 4px 15px rgba(190, 120, 150, 0.07);
-            border: 1px solid #f8e6ed;
-        }
-
-        .panel h3 {
-            color: #a95778;
-            font-size: 16px;
-            margin-bottom: 20px;
-        }
-
-        /* TABLE */
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 400px;
-        }
-
-        th {
-            background: #fdf0f5;
-            color: #a95778;
-            font-size: 12px;
-            text-align: left;
-            padding: 13px 12px;
-        }
-
-        td {
-            padding: 14px 12px;
-            border-bottom: 1px solid #f7eaf0;
-            font-size: 15px;
-            color: #806776;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 25px;
-            color: #b49aa6;
-        }
-
-        /* STOCK ALERT */
-        .stock-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 0;
-            border-bottom: 1px solid #f7eaf0;
-            font-size: 13px;
-            gap: 10px;
-        }
-
-        .stock-item:last-child {
-            border-bottom: none;
-        }
-
-        .badge {
-            background: #fbe0e8;
-            color: #c05f82;
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 15px;
-            white-space: nowrap;
-        }
-
-        /* FOOTER */
-        .footer {
-            text-align: center;
-            color: #b49aa6;
-            font-size: 15px;
-            padding: 28px 0 10px;
-        }
-
-        /* RESPONSIVE */
-        @media (max-width: 1100px) {
-            .stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 850px) {
-            .sidebar {
-                width: 200px;
-            }
-
-            .main {
-                margin-left: 200px;
-                padding: 25px 20px;
-            }
-
-            .content-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-            }
-
-            .sidebar .logout {
-                position: static;
-                width: 100%;
-            }
-
-            .main {
-                margin-left: 0;
-            }
-
-            .header {
-                flex-wrap: wrap;
-            }
-
-            .stats {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-    </style>
-
-<link rel="stylesheet" href="{{ asset('css/stockify.css') }}">
-
 </head>
-
-<body>
-@include('partials.akses-alert')
-    <!-- SIDEBAR -->
+<body class="min-h-screen bg-[#fff5f8] font-sans text-[#765464]">
+    @include('partials.akses-alert')
     @include('partials.sidebar')
-    <!-- MAIN -->
-    <main class="main">
 
-        <!-- HEADER -->
-        <header class="header">
-
+    <main class="min-h-screen px-5 py-7 md:ml-[255px] md:px-8 lg:px-10">
+        <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h1>Dashboard</h1>
-                <p>Ringkasan informasi persediaan barang Stockify.</p>
+                <h1 class="text-2xl font-bold tracking-tight text-[#a95778] md:text-3xl">Dashboard</h1>
+                <p class="mt-1 text-sm text-[#a68b98]">Ringkasan informasi persediaan barang Stockify.</p>
             </div>
 
-            <div class="profile">
-<div style="position: relative; display: inline-block;">
+            <div class="relative">
+                <button id="userDropdownButton" data-dropdown-toggle="userDropdown"
+                    data-dropdown-placement="bottom-end"
+                    class="inline-flex items-center gap-2 rounded-xl border border-[#f2dce5] bg-white px-4 py-3 text-sm font-semibold text-[#a95778] shadow-sm transition hover:bg-[#fff0f5] focus:outline-none focus:ring-4 focus:ring-[#f5dce6]"
+                    type="button">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#fce4ec]">👤</span>
+                    <span>{{ ucfirst(auth()->user()->role) }}</span>
+                    <svg class="h-3 w-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+                    </svg>
+                </button>
 
-    <button type="button"
-        onclick="document.getElementById('userDropdown').style.display =
-        document.getElementById('userDropdown').style.display === 'block'
-        ? 'none' : 'block';"
-        style="
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 11px 17px;
-            background: #FCE4EC;
-            color: #A95778;
-            border: none;
-            border-radius: 9px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-        ">
-        👤 {{ ucfirst(auth()->user()->role) }}
-<span>⌄</span>
-    </button>
+                <div id="userDropdown" class="z-50 hidden w-72 divide-y divide-[#f5e5eb] rounded-xl border border-[#f2dce5] bg-white shadow-xl">
+                    <div class="px-4 py-3">
+                        <p class="text-sm font-semibold text-[#a95778]">Daftar Akun Pengguna</p>
+                        <p class="mt-1 truncate text-xs text-[#a68b98]">{{ auth()->user()->name }}</p>
+                    </div>
 
-    <div id="userDropdown"
-        style="
-            display: none;
-            position: absolute;
-            top: 48px;
-            right: 0;
-            width: 250px;
-            max-height: 400px;
-            overflow-y: auto;
-            background: white;
-            border: 1px solid #f0dce4;
-            border-radius: 10px;
-            padding: 14px;
-            box-shadow: 0 5px 18px rgba(189,102,136,0.15);
-            z-index: 2000;
-        ">
+                    <div class="max-h-80 overflow-y-auto p-2">
+                        @php
+                            $roleUsers = \App\Models\User::orderBy('id')->get()->groupBy('role');
+                        @endphp
 
-        <p style="font-size: 13px; font-weight: bold;
-                  color: #A95778; margin-bottom: 12px;">
-            Daftar Akun Pengguna
-        </p>
+                        @foreach(['server' => 'Server', 'admin' => 'Admin', 'manager' => 'Manager', 'staff' => 'Staff'] as $role => $label)
+                            <div class="border-b border-[#f7eaf0] px-2 py-2 last:border-0">
+                                <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#b18b9d]">{{ $label }}</p>
 
-        @php
-            $roleUsers = \App\Models\User::orderBy('id')
-                ->get()
-                ->groupBy('role');
-        @endphp
+                                @forelse($roleUsers->get($role, collect()) as $account)
+                                    <form action="{{ route('account.switch', $account->id) }}" method="POST"
+                                        onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
+                                        @csrf
+                                        <button type="submit" @if($account->id === auth()->id()) disabled @endif
+                                            class="mb-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition
+                                            {{ $account->id === auth()->id() ? 'bg-[#fce4ec] font-semibold text-[#a95778]' : 'text-[#765464] hover:bg-[#fff3f7]' }}">
+                                            <span>{{ $account->name }}</span>
+                                            <span>{{ $account->id === auth()->id() ? '✓ Aktif' : '→' }}</span>
+                                        </button>
+                                    </form>
+                                @empty
+                                    <p class="px-3 py-1 text-xs text-[#b49aa6]">Belum ada akun.</p>
+                                @endforelse
+                            </div>
+                        @endforeach
+                    </div>
 
-        @foreach(['admin' => 'Admin', 'manager' => 'Manager', 'staff' => 'Staff'] as $role => $label)
-
-            <div style="
-                padding: 10px 5px;
-                border-bottom: 1px solid #f5e5eb;
-            ">
-
-                <p style="
-                    font-size: 11px;
-                    color: #a68b98;
-                    margin-bottom: 6px;
-                    font-weight: bold;
-                ">
-                    {{ $label }}
-                </p>
-
-                @forelse($roleUsers->get($role, collect()) as $account)
-
-                    <form action="{{ route('account.switch', $account->id) }}"
-                          method="POST"
-                          onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
-
-                        @csrf
-
-                        <button type="submit"
-                            @if($account->id === auth()->id()) disabled @endif
-                            style="
-                                width: 100%;
-                                padding: 8px;
-                                text-align: left;
-                                border: none;
-                                border-radius: 6px;
-                                background: {{ $account->id === auth()->id() ? '#FCE4EC' : 'white' }};
-                                color: #765464;
-                                cursor: {{ $account->id === auth()->id() ? 'default' : 'pointer' }};
-                                font-size: 12px;
-                            ">
-
-                            {{ $account->name }}
-
-                            @if($account->id === auth()->id())
-                                ✓ Aktif
-                            @else
-                                →
-                            @endif
-
-                        </button>
-
-                    </form>
-
-                @empty
-
-                    <p style="font-size: 12px; color: #a68b98;">
-                        Belum ada akun.
-                    </p>
-
-                @endforelse
-
+                    @if(in_array(auth()->user()->role, ['admin', 'server']))
+                        <div class="p-3">
+                            <a href="{{ route('users.index') }}"
+                                class="block rounded-lg bg-[#bd6688] px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#a95778]">
+                                Edit Manajemen Pengguna
+                            </a>
+                        </div>
+                    @endif
+                </div>
             </div>
-
-        @endforeach
-
-        @if(in_array(auth()->user()->role, ['admin', 'server']))
-            <a href="{{ route('users.index') }}"
-                style="
-                    display: block;
-                    margin-top: 13px;
-                    padding: 10px;
-                    background: #BD6688;
-                    color: white;
-                    text-align: center;
-                    text-decoration: none;
-                    border-radius: 7px;
-                    font-size: 12px;
-                    font-weight: bold;
-                ">
-                Edit Manajemen Pengguna
-            </a>
-        @endif
-
-    </div>
-</div>
-
-            </div>
-
         </header>
 
-        <!-- WELCOME -->
-        <section class="welcome">
-
-            <h2>Halo🌸</h2>
-
-            <p>
-                Selamat datang kembali di Stockify.
-                Kelola persediaan barang dengan lebih mudah,
-                cepat, dan efisien.
+        <section class="mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-[#d98eaa] to-[#edb5c9] p-6 text-white shadow-lg shadow-pink-100 md:p-8">
+            <h2 class="text-xl font-bold md:text-2xl">Halo 🌸</h2>
+            <p class="mt-2 max-w-2xl text-sm leading-7 text-white/95">
+                Selamat datang kembali di Stockify. Kelola persediaan barang dengan lebih mudah, cepat, dan efisien.
             </p>
-
         </section>
 
-        <!-- STATISTIK -->
-        <h3 class="section-title">Ringkasan Persediaan</h3>
+        <section class="mb-8">
+            <h3 class="mb-4 text-lg font-bold text-[#a95778]">Ringkasan Persediaan</h3>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <article class="rounded-2xl border border-[#f8e6ed] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                    <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#fbe8ef] text-xl">📦</div>
+                    <p class="text-sm text-[#a58b97]">Total kategori</p>
+                    <p class="mt-1 text-2xl font-bold text-[#bd6f8e]">{{ $totalKategori }}</p>
+                </article>
 
-        <section class="stats">
+                <article class="rounded-2xl border border-[#f8e6ed] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                    <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#fbe8ef] text-xl">🗂️</div>
+                    <p class="text-sm text-[#a58b97]">Total barang</p>
+                    <p class="mt-1 text-2xl font-bold text-[#bd6f8e]">{{ number_format($totalBarang, 0, ',', '.') }}</p>
+                </article>
 
-            <div class="stat-card">
-                <div class="stat-icon">📦</div>
-                <p>Total kategori</p>
-                <h2>{{ $totalKategori }}</h2>
+                <article class="rounded-2xl border border-[#f8e6ed] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                    <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#fbe8ef] text-xl">📥</div>
+                    <p class="text-sm text-[#a58b97]">Barang Masuk</p>
+                    <p class="mt-1 text-2xl font-bold text-[#bd6f8e]">{{ number_format($totalMasuk, 0, ',', '.') }}</p>
+                </article>
+
+                <article class="rounded-2xl border border-[#f8e6ed] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                    <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#fbe8ef] text-xl">📤</div>
+                    <p class="text-sm text-[#a58b97]">Barang Keluar</p>
+                    <p class="mt-1 text-2xl font-bold text-[#bd6f8e]">{{ number_format($totalKeluar, 0, ',', '.') }}</p>
+                </article>
             </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">🗂️</div>
-                <p>Total barang</p>
-                <h2>{{ number_format($totalBarang, 0, ',', '.') }}</h2>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">📥</div>
-                <p>Barang Masuk</p>
-                <h2>{{ number_format($totalMasuk, 0, ',', '.') }}</h2>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">📤</div>
-                <p>Barang Keluar</p>
-                <h2>{{ number_format($totalKeluar, 0, ',', '.') }}</h2>
-            </div>
-
         </section>
 
-        <!-- CONTENT -->
-        <section class="content-grid">
-
-            <!-- TABEL BARANG -->
-            <div class="panel">
-
-                <h3>📦 Barang Terbaru</h3>
-
-                <div class="table-wrapper">
-
-                    <table>
-                        <thead>
+        <section class="grid grid-cols-1 gap-5 xl:grid-cols-3">
+            <div class="overflow-hidden rounded-2xl border border-[#f8e6ed] bg-white p-5 shadow-sm xl:col-span-2 md:p-6">
+                <h3 class="mb-5 text-base font-bold text-[#a95778]">📦 Barang Terbaru</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[480px] text-left text-sm text-[#806776]">
+                        <thead class="bg-[#fdf0f5] text-xs uppercase tracking-wide text-[#a95778]">
                             <tr>
-                                <th>No</th>
-                                <th>Nama Barang</th>
-                                <th>Kategori</th>
-                                <th>Stok</th>
+                                <th scope="col" class="px-4 py-3">No</th>
+                                <th scope="col" class="px-4 py-3">Nama Barang</th>
+                                <th scope="col" class="px-4 py-3">Kategori</th>
+                                <th scope="col" class="px-4 py-3">Stok</th>
                             </tr>
                         </thead>
-
                         <tbody>
-    @forelse($barangTerbaru as $index => $barang)
-        <tr>
-            <td>{{ $index + 1 }}</td>
-            <td>{{ $barang->nama_produk }}</td>
-            <td>{{ $barang->kategori->nama_kategori ?? '-' }}</td>
-            <td>{{ $barang->stok }}</td>
-        </tr>
-    @empty
-        <tr>
-            <td colspan="4" class="empty">
-                Belum ada data barang.
-            </td>
-        </tr>
-    @endforelse
-</tbody>
-
+                            @forelse($barangTerbaru as $index => $barang)
+                                <tr class="border-b border-[#f7eaf0] bg-white hover:bg-[#fff9fb]">
+                                    <td class="px-4 py-3">{{ $index + 1 }}</td>
+                                    <td class="px-4 py-3 font-medium text-[#765464]">{{ $barang->nama_produk }}</td>
+                                    <td class="px-4 py-3">{{ $barang->kategori->nama_kategori ?? '-' }}</td>
+                                    <td class="px-4 py-3">{{ $barang->stok }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-4 py-8 text-center text-sm text-[#b49aa6]">Belum ada data barang.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
                     </table>
-
                 </div>
-
             </div>
 
-            <!-- STOK MENIPIS -->
-            <div class="panel">
-
-                <h3>⚠️ Stok Menipis</h3>
-
-                <div class="stock-item">
+            <div class="rounded-2xl border border-[#f8e6ed] bg-white p-5 shadow-sm md:p-6">
+                <h3 class="mb-5 text-base font-bold text-[#a95778]">⚠️ Stok Menipis</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-[#f7eaf0] py-4 text-sm">
                     <span>Belum ada data stok</span>
-                    <span class="badge">-</span>
+                    <span class="rounded-full bg-[#fbe0e8] px-3 py-1 text-xs font-semibold text-[#c05f82]">-</span>
                 </div>
-
-                <p style="font-size:12px; color:#b49aa6; margin-top:15px; line-height:1.6;">
-                    Informasi stok menipis akan ditampilkan
-                    setelah data barang tersedia.
+                <p class="mt-4 text-xs leading-6 text-[#b49aa6]">
+                    Informasi stok menipis akan ditampilkan setelah data barang tersedia.
                 </p>
-
             </div>
-
         </section>
 
-        <!-- FOOTER -->
-        <footer class="footer">
+        <footer class="py-8 text-center text-xs text-[#b49aa6]">
             © 2026 STOCKIFY. All Rights Reserved. ♡
         </footer>
-
     </main>
-
 </body>
 </html>

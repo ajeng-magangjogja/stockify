@@ -3,382 +3,287 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Transaksi | Stockify</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #fff5f8;
-            color: #57434c;
-        }
-
-        .main {
-            margin-left: 255px;
-            padding: 35px;
-        }
-
-        .header {
-            margin-bottom: 20px;
-        }
-
-        .header h1 {
-            color: #bd6688;
-            margin-bottom: 8px;
-        }
-
-        .content {
-            background: white;
-            padding: 15px;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(190, 110, 145, 0.08);
-            overflow-x: auto;
-            width: 100%;
-        }
-
-        .content h2 {
-            color: #bd6688;
-            margin-bottom: 18px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 11px;
-        }
-
-        th, td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #f3dce5;
-            font-size: 11px;
-        }
-
-        th {
-            background: #fff0f5;
-            color: #a95376;
-            white-space: nowrap;
-        }
-
-        .btn-tambah {
-            display: inline-block;
-            background: #bd6688;
-            color: white;
-            padding: 11px 18px;
-            border-radius: 8px;
-            text-decoration: none;
-            margin-bottom: 18px;
-            font-size: 14px;
-        }
-
-        .btn-tambah:hover {
-            background: #a95376;
-        }
-
-        .alert {
-            background: #e5f6e9;
-            color: #287a3c;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-        }
-
-        .jenis-masuk {
-            color: #287a3c;
-            font-weight: bold;
-        }
-
-        .jenis-keluar {
-            color: #dc6b7d;
-            font-weight: bold;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 25px;
-            color: #999;
-        }
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: white;
-            padding: 10px 18px;
-            border-radius: 14px;
-            box-shadow: 0 3px 12px rgba(190, 120, 150, 0.08);
-        }
-
-        .avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #f5d1df;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #b45f81;
-            font-weight: bold;
-        }
-
-        .profile-info strong {
-            color: #96536f;
-            font-size: 13px;
-        }
-
-        .profile-info small {
-            display: block;
-            color: #b49aa6;
-            font-size: 11px;
-            margin-top: 3px;
-        }
-        .header h1 {
-            font-size: 21px;
-        }
-
-        .header p {
-            font-size: 12px;
-        }
-
-        .content h2 {
-            font-size: 16px;
-        }
-
-        .btn-tambah {
-            font-size: 11px;
-            padding: 8px 13px;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <title>Data Transaksi | STOCKIFY</title>
 </head>
 
-<body>
-@include('partials.akses-alert')
-        <!-- SIDEBAR -->
+<body class="min-h-screen bg-[#fff5f8] font-sans text-[#765464]">
+
+    @include('partials.akses-alert')
     @include('partials.sidebar')
-    <div class="main">
 
-        <div class="header" style="display:flex; justify-content:space-between; align-items:center;">
-    <div>
-            <h1>Data Transaksi</h1>
-            <p>Kelola transaksi barang masuk dan barang keluar Stockify.</p>
-        </div>
-            
-    <div class="profile">
-<div style="position: relative; display: inline-block;">
+    <main class="min-h-screen px-5 py-7 md:ml-[255px] md:px-8 lg:px-10">
+    <div class="mx-auto w-full max-w-[1250px]">F/mai
 
-    <button type="button"
-        onclick="document.getElementById('userDropdown').style.display =
-        document.getElementById('userDropdown').style.display === 'block'
-        ? 'none' : 'block';"
-        style="
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 11px 17px;
-            background: #FCE4EC;
-            color: #A95778;
-            border: none;
-            border-radius: 9px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-        ">
-        👤 {{ ucfirst(auth()->user()->role) }}
-<span>⌄</span>
-    </button>
-
-    <div id="userDropdown"
-        style="
-            display: none;
-            position: absolute;
-            top: 48px;
-            right: 0;
-            width: 250px;
-            max-height: 400px;
-            overflow-y: auto;
-            background: white;
-            border: 1px solid #f0dce4;
-            border-radius: 10px;
-            padding: 14px;
-            box-shadow: 0 5px 18px rgba(189,102,136,0.15);
-            z-index: 2000;
-        ">
-
-        <p style="font-size: 13px; font-weight: bold;
-                  color: #A95778; margin-bottom: 12px;">
-            Daftar Akun Pengguna
-        </p>
-
-        @php
-            $roleUsers = \App\Models\User::orderBy('id')
-                ->get()
-                ->groupBy('role');
-        @endphp
-
-        @foreach(['admin' => 'Admin', 'manager' => 'Manager', 'staff' => 'Staff'] as $role => $label)
-
-            <div style="
-                padding: 10px 5px;
-                border-bottom: 1px solid #f5e5eb;
-            ">
-
-                <p style="
-                    font-size: 11px;
-                    color: #a68b98;
-                    margin-bottom: 6px;
-                    font-weight: bold;
-                ">
-                    {{ $label }}
+        {{-- Header --}}
+        <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-[#a95778] md:text-3xl">
+                    Data Transaksi
+                </h1>
+                <p class="mt-1 text-sm text-[#a68b98]">
+                    Kelola transaksi barang masuk dan barang keluar Stockify.
                 </p>
-
-                @forelse($roleUsers->get($role, collect()) as $account)
-
-                    <form action="{{ route('account.switch', $account->id) }}"
-                          method="POST"
-                          onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
-
-                        @csrf
-
-                        <button type="submit"
-                            @if($account->id === auth()->id()) disabled @endif
-                            style="
-                                width: 100%;
-                                padding: 8px;
-                                text-align: left;
-                                border: none;
-                                border-radius: 6px;
-                                background: {{ $account->id === auth()->id() ? '#FCE4EC' : 'white' }};
-                                color: #765464;
-                                cursor: {{ $account->id === auth()->id() ? 'default' : 'pointer' }};
-                                font-size: 12px;
-                            ">
-
-                            {{ $account->name }}
-
-                            @if($account->id === auth()->id())
-                                ✓ Aktif
-                            @else
-                                →
-                            @endif
-
-                        </button>
-
-                    </form>
-
-                @empty
-
-                    <p style="font-size: 12px; color: #a68b98;">
-                        Belum ada akun.
-                    </p>
-
-                @endforelse
-
             </div>
 
-        @endforeach
+            {{-- Dropdown Pengguna --}}
+            <div class="relative">
+                <button id="userDropdownButton"
+                    data-dropdown-toggle="userDropdown"
+                    data-dropdown-placement="bottom-end"
+                    type="button"
+                    class="inline-flex items-center gap-2 rounded-xl border border-[#f2dce5] bg-white px-4 py-3 text-sm font-semibold text-[#a95778] shadow-sm transition hover:bg-[#fff0f5] focus:outline-none focus:ring-4 focus:ring-[#f5dce6]">
 
-        @if(in_array(auth()->user()->role, ['admin', 'server']))
-            <a href="{{ route('users.index') }}"
-                style="
-                    display: block;
-                    margin-top: 13px;
-                    padding: 10px;
-                    background: #BD6688;
-                    color: white;
-                    text-align: center;
-                    text-decoration: none;
-                    border-radius: 7px;
-                    font-size: 12px;
-                    font-weight: bold;
-                ">
-                Edit Manajemen Pengguna
-            </a>
-        @endif
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#fce4ec]">
+                        👤
+                    </span>
 
-    </div>
-</div>
-    </div>
-        </div>
-        
-        <div class="content">
+                    {{ ucfirst(auth()->user()->role) }}
+                    <span>⌄</span>
+                </button>
 
-            <h2>Riwayat Transaksi</h2>
+                <div id="userDropdown"
+                    class="z-50 hidden w-72 divide-y divide-[#f5e5eb] rounded-xl border border-[#f2dce5] bg-white shadow-xl">
 
+                    <div class="px-4 py-3">
+                        <p class="text-sm font-semibold text-[#a95778]">
+                            Daftar Akun Pengguna
+                        </p>
+                        <p class="mt-1 truncate text-xs text-[#a68b98]">
+                            {{ auth()->user()->name }}
+                        </p>
+                    </div>
+
+                    @php
+                        $roleUsers = \App\Models\User::orderBy('id')
+                            ->get()
+                            ->groupBy('role');
+                    @endphp
+
+                    <div class="max-h-80 overflow-y-auto p-2">
+                        @foreach([
+                            'server' => 'Server',
+                            'admin' => 'Admin',
+                            'manager' => 'Manager',
+                            'staff' => 'Staff'
+                        ] as $role => $label)
+
+                            <div class="border-b border-[#f7eaf0] px-2 py-2 last:border-0">
+
+                                <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#b18b9d]">
+                                    {{ $label }}
+                                </p>
+
+                                @forelse($roleUsers->get($role, collect()) as $account)
+
+                                    <form action="{{ route('account.switch', $account->id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
+
+                                        @csrf
+
+                                        <button type="submit"
+                                            @disabled($account->id === auth()->id())
+                                            class="mb-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition
+                                            {{ $account->id === auth()->id() ? 'bg-[#fce4ec] font-semibold text-[#a95778]' : 'text-[#765464] hover:bg-[#fff3f7]' }}">
+
+                                            <span>{{ $account->name }}</span>
+
+                                            <span>
+                                                {{ $account->id === auth()->id() ? '✓ Aktif' : '→' }}
+                                            </span>
+                                        </button>
+                                    </form>
+
+                                @empty
+                                    <p class="px-3 py-1 text-xs text-[#b49aa6]">
+                                        Belum ada akun.
+                                    </p>
+                                @endforelse
+
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @if(in_array(auth()->user()->role, ['admin', 'server']))
+                        <div class="p-3">
+                            <a href="{{ route('users.index') }}"
+                                class="block rounded-lg bg-[#bd6688] px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#a95778]">
+                                Edit Manajemen Pengguna
+                            </a>
+                        </div>
+                    @endif
+
+                </div>
+            </div>
+        </header>
+
+        {{-- Riwayat Transaksi --}}
+        <section class="overflow-hidden rounded-2xl border border-[#f8e6ed] bg-white p-5 shadow-sm md:p-6">
+
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-[#a95778]">
+                        Riwayat Transaksi
+                    </h2>
+                    <p class="mt-1 text-xs text-[#b49aa6]">
+                        Daftar transaksi barang masuk dan barang keluar.
+                    </p>
+                </div>
+
+                {{-- Tambah Transaksi --}}
+                @if(in_array(auth()->user()->role, ['server', 'manager', 'staff']))
+                    <a href="{{ route('transaksi.create') }}"
+                        class="inline-flex items-center rounded-lg bg-[#bd6688] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#a95778] focus:outline-none focus:ring-4 focus:ring-pink-200">
+                        + Tambah Transaksi
+                    </a>
+                @endif
+            </div>
+
+            {{-- Notifikasi --}}
             @if(session('success'))
-                <div class="alert">
+                <div class="mb-5 flex items-center rounded-lg bg-green-50 p-4 text-sm text-green-700"
+                    role="alert">
+                    <span class="mr-2">✓</span>
                     {{ session('success') }}
                 </div>
             @endif
 
-            <a href="{{ route('transaksi.create') }}" class="btn-tambah">
-                + Tambah Transaksi
-            </a>
+            {{-- Tabel --}}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[1000px] text-left text-xs text-[#806776]">
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Kode Transaksi</th>
-                        <th>Nama Barang</th>
-                        <th>Jenis Transaksi</th>
-                        <th>Jumlah</th>
-                        <th>Tanggal</th>
-                        <th>Pengguna</th>
-                        <th>Keterangan</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($transaksis as $transaksi)
+                    <thead class="bg-[#fdf0f5] text-[11px] uppercase tracking-wide text-[#a95778]">
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>{{ $transaksi->kode_transaksi }}</td>
-                            <td>{{ $transaksi->produk->nama_produk }}</td>
-                            <td>
-                                @if($transaksi->jenis_transaksi == 'masuk')
-                                    <span class="jenis-masuk">Barang Masuk</span>
-                                @else
-                                    <span class="jenis-keluar">Barang Keluar</span>
-                                @endif
-                            </td>
-                            <td>{{ $transaksi->jumlah }}</td>
-                            <td>{{ $transaksi->tanggal_transaksi }}</td>
-                            <td>{{ $transaksi->user->name }}</td>
-                            <td>{{ $transaksi->keterangan ?? '-' }}</td>
-                            <td>{{ ucfirst($transaksi->status) }}</td>
-                            <td>
-                                @if($transaksi->jenis_transaksi == 'keluar' && $transaksi->status == 'persiapan')
-                           @if(in_array(auth()->user()->role, ['admin', 'manager']))
-            <form action="{{ route('transaksi.konfirmasi', $transaksi->id) }}" method="POST">
-                @csrf
-                <button type="submit">Konfirmasi</button>
-            </form>
-        @else
-            Menunggu konfirmasi
-        @endif
-    @else
-        -
-    @endif
-</td>
+                            <th class="whitespace-nowrap px-3 py-3">No</th>
+                            <th class="whitespace-nowrap px-3 py-3">Kode Transaksi</th>
+                            <th class="whitespace-nowrap px-3 py-3">Nama Barang</th>
+                            <th class="whitespace-nowrap px-3 py-3">Jenis Transaksi</th>
+                            <th class="whitespace-nowrap px-3 py-3">Jumlah</th>
+                            <th class="whitespace-nowrap px-3 py-3">Tanggal</th>
+                            <th class="whitespace-nowrap px-3 py-3">Pengguna</th>
+                            <th class="whitespace-nowrap px-3 py-3">Keterangan</th>
+                            <th class="whitespace-nowrap px-3 py-3">Status</th>
+                            <th class="whitespace-nowrap px-3 py-3 text-center">Aksi</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="empty">
-                                Belum ada transaksi barang.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
 
-        </div>
-    </div>
+                    <tbody>
+                        @forelse($transaksis as $transaksi)
+
+                            <tr class="border-b border-[#f7eaf0] bg-white transition hover:bg-[#fff9fb]">
+
+                                <td class="whitespace-nowrap px-3 py-3">
+                                    {{ $loop->iteration }}
+                                </td>
+
+                                <td class="whitespace-nowrap px-3 py-3 font-medium text-[#765464]">
+                                    {{ $transaksi->kode_transaksi }}
+                                </td>
+
+                                <td class="px-3 py-3">
+                                    {{ $transaksi->produk->nama_produk ?? '-' }}
+                                </td>
+
+                                <td class="whitespace-nowrap px-3 py-3">
+                                    @if($transaksi->jenis_transaksi == 'masuk')
+                                        <span class="rounded-full bg-green-50 px-3 py-1 text-[10px] font-semibold text-green-700">
+                                            Barang Masuk
+                                        </span>
+                                    @else
+                                        <span class="rounded-full bg-rose-50 px-3 py-1 text-[10px] font-semibold text-rose-600">
+                                            Barang Keluar
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td class="whitespace-nowrap px-3 py-3 font-medium">
+                                    {{ $transaksi->jumlah }}
+                                </td>
+
+                                <td class="whitespace-nowrap px-3 py-3">
+                                    {{ $transaksi->tanggal_transaksi }}
+                                </td>
+
+                                <td class="px-3 py-3">
+                                    {{ $transaksi->user->name ?? '-' }}
+                                </td>
+
+                                <td class="px-3 py-3">
+                                    {{ $transaksi->keterangan ?? '-' }}
+                                </td>
+
+                                <td class="whitespace-nowrap px-3 py-3">
+                                    @if($transaksi->status == 'persiapan')
+                                        <span class="rounded-full bg-amber-50 px-3 py-1 text-[10px] font-semibold text-amber-700">
+                                            Persiapan
+                                        </span>
+                                    @elseif($transaksi->status == 'selesai')
+                                        <span class="rounded-full bg-green-50 px-3 py-1 text-[10px] font-semibold text-green-700">
+                                            Selesai
+                                        </span>
+                                    @else
+                                        <span class="rounded-full bg-gray-100 px-3 py-1 text-[10px] font-semibold text-gray-600">
+                                            {{ ucfirst($transaksi->status) }}
+                                        </span>
+                                    @endif
+                                </td>
+
+                                {{-- Aksi --}}
+                                <td class="px-3 py-3 text-center">
+
+                                    @if(
+                                        $transaksi->jenis_transaksi == 'keluar' &&
+                                        $transaksi->status == 'persiapan'
+                                    )
+
+                                        @if(in_array(auth()->user()->role, ['server', 'manager', 'staff']))
+
+                                            <form action="{{ route('transaksi.konfirmasi', $transaksi->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Yakin ingin mengonfirmasi transaksi ini?')">
+
+                                                @csrf
+
+                                                <button type="submit"
+                                                    class="rounded-lg bg-[#bd6688] px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-[#a95778]">
+                                                    Konfirmasi
+                                                </button>
+                                            </form>
+
+                                        @else
+                                            <span class="text-[10px] text-[#b49aa6]">
+                                                Menunggu konfirmasi
+                                            </span>
+                                        @endif
+
+                                    @else
+                                        <span class="text-[#b49aa6]">-</span>
+                                    @endif
+
+                                </td>
+
+                            </tr>
+
+                        @empty
+                            <tr>
+                                <td colspan="10" class="px-4 py-10 text-center text-sm text-[#b49aa6]">
+                                    Belum ada transaksi barang.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+
+                </table>
+            </div>
+        </section>
+
+        {{-- Footer --}}
+        <footer class="py-8 text-center text-xs text-[#b49aa6]">
+            © 2026 STOCKIFY. All Rights Reserved. ♡
+        </footer>
+
+    </main>
 
 </body>
 </html>
