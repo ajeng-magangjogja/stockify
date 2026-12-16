@@ -172,24 +172,25 @@ Route::middleware(['auth', 'role:admin,server,manager'])->group(function () {
 
 });
 
+
 // Stock Opname
 Route::middleware(['auth'])->group(function () {
 
     // Semua role boleh melihat
-    Route::resource('stock-opname', StockOpnameController::class)
-        ->only(['index'])
-        ->middleware('role:server,admin,manager,staff');
+    Route::get('/stock-opname', [StockOpnameController::class, 'index'])
+        ->middleware('role:server,admin,manager,staff')
+        ->name('stock-opname.index');
 
-    // Manager dan Staff boleh menambah
+    // Manager, Staff, dan Server boleh menambah
     Route::get('/stock-opname/create', [StockOpnameController::class, 'create'])
         ->middleware('role:server,manager,staff')
         ->name('stock-opname.create');
 
     Route::post('/stock-opname', [StockOpnameController::class, 'store'])
-        ->middleware('role:manager,server,staff')
+        ->middleware('role:server,manager,staff')
         ->name('stock-opname.store');
 
-    // Hanya Manager boleh mengedit dan menghapus
+    // Manager dan Server boleh mengedit
     Route::get('/stock-opname/{stock_opname}/edit', [StockOpnameController::class, 'edit'])
         ->middleware('role:manager,server')
         ->name('stock-opname.edit');
@@ -198,11 +199,13 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('role:manager,server')
         ->name('stock-opname.update');
 
+    // Manager dan Server boleh menghapus
     Route::delete('/stock-opname/{stock_opname}', [StockOpnameController::class, 'destroy'])
         ->middleware('role:manager,server')
         ->name('stock-opname.destroy');
 
 });
+
 
 // Manajemen Pengguna - khusus Admin
 Route::middleware(['auth', 'role:admin,server'])->group(function () {

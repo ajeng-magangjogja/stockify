@@ -3,485 +3,234 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stock Opname | Stockify</title>
-
-    <link rel="stylesheet" href="{{ asset('css/stockify.css') }}">
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #fff5f8;
-            color: #765464;
-            min-height: 100vh;
-        }
-
-        /* MAIN */
-        .main {
-            margin-left: 255px;
-            padding: 30px 35px;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            font-size: 21px;
-            color: #bd6688;
-            margin-bottom: 8px;
-        }
-
-        .header p {
-            color: #a68b98;
-            font-size: 12px;
-        }
-
-        /* PROFILE */
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: white;
-            padding: 10px 18px;
-            border-radius: 14px;
-            box-shadow: 0 3px 12px rgba(190, 120, 150, 0.08);
-        }
-
-        .profile-dropdown {
-            position: relative;
-        }
-
-        .profile-button {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 11px 17px;
-            background: #FCE4EC;
-            color: #A95778;
-            border: none;
-            border-radius: 9px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .user-dropdown {
-            display: none;
-            position: absolute;
-            top: 48px;
-            right: 0;
-            width: 250px;
-            max-height: 400px;
-            overflow-y: auto;
-            background: white;
-            border: 1px solid #f0dce4;
-            border-radius: 10px;
-            padding: 14px;
-            box-shadow: 0 5px 18px rgba(189,102,136,0.15);
-            z-index: 2000;
-        }
-
-        .user-dropdown.show {
-            display: block;
-        }
-
-        .user-dropdown-title {
-            font-size: 13px;
-            font-weight: bold;
-            color: #A95778;
-            margin-bottom: 12px;
-        }
-
-        .role-group {
-            padding: 10px 5px;
-            border-bottom: 1px solid #f5e5eb;
-        }
-
-        .role-label {
-            font-size: 11px;
-            color: #a68b98;
-            margin-bottom: 6px;
-            font-weight: bold;
-        }
-
-        .account-button {
-            width: 100%;
-            padding: 8px;
-            text-align: left;
-            border: none;
-            border-radius: 6px;
-            color: #765464;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .account-button.active {
-            background: #FCE4EC;
-            cursor: default;
-        }
-
-        .account-button.inactive {
-            background: white;
-        }
-
-        .no-account {
-            font-size: 12px;
-            color: #a68b98;
-        }
-
-        .manage-users {
-            display: block;
-            margin-top: 13px;
-            padding: 10px;
-            background: #BD6688;
-            color: white;
-            text-align: center;
-            text-decoration: none;
-            border-radius: 7px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        /* CONTENT */
-       .content-card {
-            background: white;
-            padding: 15px;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(190, 110, 145, 0.08);
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        .card-header {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-
-        .card-header h2 {
-            color: #bd6688;
-            font-size: 16px;
-        }
-        .btn-add {
-            display: inline-block;
-            background: #BD6688;
-            color: white;
-            text-decoration: none;
-            padding: 11px 17px;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .btn-add:hover {
-            background: #a95778;
-        }
-
-        .success {
-            background: #e5f7ec;
-            color: #368653;
-            padding: 12px 15px;
-            border-radius: 9px;
-            font-size: 13px;
-            margin-bottom: 18px;
-        }
-
-        .error {
-            background: #ffe5e5;
-            color: #c04e4e;
-            padding: 12px 15px;
-            border-radius: 9px;
-            font-size: 13px;
-            margin-bottom: 18px;
-        }
-
-        .table-wrapper {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 850px;
-        }
-
-        th {
-            background: #fff0f5;
-            color: #a95376;
-            font-size: 11px;
-            padding: 10px;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 10px;
-            border-bottom: 1px solid #f3dce5;
-            font-size: 11px;
-            color: #765464;
-        }
-
-        tr:hover td {
-            background: #fffafd;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: bold;
-            background: #fff0d9;
-            color: #b17a28;
-        }
-
-        .status.selesai,
-        .status.dikonfirmasi {
-            background: #e5f7ec;
-            color: #368653;
-        }
-
-        .status.ditolak {
-            background: #ffe5e5;
-            color: #c04e4e;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 30px;
-            color: #a68b98;
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 200px;
-            }
-
-            .main {
-                margin-left: 255px;
-                padding: 35px;
-            }
-            .header {
-                align-items: flex-start;
-                gap: 15px;
-            }
-        }
-        .btn-add {
-            font-size: 11px;
-            padding: 8px 13px;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <title>Stock Opname | STOCKIFY</title>
 </head>
 
-<body>
+<body class="min-h-screen bg-[#fff5f8] font-sans text-[#765464]">
+
     @include('partials.akses-alert')
-    <!-- SIDEBAR -->
     @include('partials.sidebar')
-    <!-- MAIN -->
-    <main class="main">
 
-        <!-- HEADER -->
-        <header class="header">
+    <main class="min-h-screen w-full px-5 py-7 md:ml-[255px] md:w-[calc(100%-255px)] md:px-10 lg:px-12 xl:px-16">
 
-            <div>
-                <h1>Stock Opname</h1>
-                <p>Pencatatan dan pemeriksaan stok fisik barang gudang.</p>
-            </div>
+        <div class="mx-auto w-full max-w-[1450px]">
 
-            <!-- PROFILE DROPDOWN -->
-            <div class="profile">
+            {{-- Header --}}
+            <header class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 class="text-xl font-semibold text-[#bd6688]">
+                        Stock Opname
+                    </h1>
+                    <p class="mt-1 text-sm text-[#a68b98]">
+                        Pencatatan dan pemeriksaan stok fisik barang gudang.
+                    </p>
+                </div>
 
-                <div class="profile-dropdown">
-
-                    <button type="button"
-                        class="profile-button"
-                        onclick="document.getElementById('userDropdown').classList.toggle('show')">
-
-                        👤 {{ ucfirst(auth()->user()->role) }}
-                        <span>⌄</span>
-
+                {{-- Dropdown Pengguna --}}
+                <div class="relative flex justify-start sm:justify-end">
+                    <button id="userDropdownButton"
+                        data-dropdown-toggle="userDropdown"
+                        data-dropdown-placement="bottom-end"
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-xl border border-[#efd3df] bg-white px-4 py-2.5 text-sm font-medium text-[#765464] shadow-sm hover:bg-[#fffafd] focus:outline-none">
+                        <span>👤</span>
+                        {{ ucfirst(auth()->user()->role) }}
+                        <svg class="h-3 w-3" aria-hidden="true"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none" viewBox="0 0 10 6">
+                            <path stroke="currentColor" stroke-linecap="round"
+                                stroke-linejoin="round" stroke-width="2"
+                                d="m1 1 4 4 4-4"/>
+                        </svg>
                     </button>
 
-                    <div id="userDropdown" class="user-dropdown">
+                    <div id="userDropdown"
+                        class="z-50 hidden w-64 divide-y divide-[#f3dce5] rounded-xl border border-[#f3dce5] bg-white shadow-lg">
 
-                        <p class="user-dropdown-title">
-                            Daftar Akun Pengguna
-                        </p>
+                        <div class="px-4 py-3">
+                            <p class="text-xs text-[#a68b98]">Masuk sebagai</p>
+                            <p class="mt-1 truncate text-sm font-semibold text-[#bd6688]">
+                                {{ auth()->user()->name }}
+                            </p>
+                            <p class="text-xs capitalize text-[#a68b98]">
+                                {{ auth()->user()->role }}
+                            </p>
+                        </div>
 
-                        @php
-                            $roleUsers = \App\Models\User::orderBy('id')
-                                ->get()
-                                ->groupBy('role');
-                        @endphp
+                        <div class="p-2">
+                            <p class="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[#b99aa8]">
+                                Ganti Akun
+                            </p>
 
-                        @foreach(['admin' => 'Admin', 'manager' => 'Manager', 'staff' => 'Staff'] as $role => $label)
+                            @foreach ([
+                                'server' => 'Server',
+                                'admin' => 'Admin',
+                                'manager' => 'Manager',
+                                'staff' => 'Staff'
+                            ] as $role => $label)
 
-                            <div class="role-group">
+                                @php
+                                    $account = \App\Models\User::where('role', $role)->first();
+                                @endphp
 
-                                <p class="role-label">
-                                    {{ $label }}
-                                </p>
-
-                                @forelse($roleUsers->get($role, collect()) as $account)
-
-                                    <form action="{{ route('account.switch', $account->id) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
-
+                                @if ($account)
+                                    <form action="{{ route('account.switch', $account->id) }}" method="POST">
                                         @csrf
-
                                         <button type="submit"
-                                            class="account-button {{ $account->id === auth()->id() ? 'active' : 'inactive' }}"
-                                            @if($account->id === auth()->id()) disabled @endif>
-
-                                            {{ $account->name }}
-
-                                            @if($account->id === auth()->id())
-                                                ✓ Aktif
-                                            @else
-                                                →
+                                            @if(auth()->id() == $account->id) disabled @endif
+                                            class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition
+                                            {{ auth()->id() == $account->id
+                                                ? 'bg-[#fff0f5] font-semibold text-[#bd6688]'
+                                                : 'text-[#765464] hover:bg-[#fff5f8]' }}">
+                                            <span>{{ $label }}</span>
+                                            @if(auth()->id() == $account->id)
+                                                <span class="text-xs">Aktif</span>
                                             @endif
-
                                         </button>
-
                                     </form>
+                                @endif
+                            @endforeach
+                        </div>
 
-                                @empty
-
-                                    <p class="no-account">
-                                        Belum ada akun.
-                                    </p>
-
-                                @endforelse
-
+                        @if(in_array(auth()->user()->role, ['admin', 'server']))
+                            <div class="p-2">
+                                <a href="{{ route('users.index') }}"
+                                    class="block rounded-lg px-3 py-2 text-sm text-[#bd6688] hover:bg-[#fff5f8]">
+                                    ⚙️ Edit Manajemen Pengguna
+                                </a>
                             </div>
-
-                        @endforeach
-
-                        @if(auth()->user()->role == 'admin')
-                            <a href="{{ route('users.index') }}" class="manage-users">
-                                Edit Manajemen Pengguna
-                            </a>
                         @endif
+                    </div>
+                </div>
+            </header>
 
+            {{-- Konten --}}
+            <section class="w-full overflow-hidden rounded-2xl border border-[#f3dce5] bg-white p-4 shadow-sm sm:p-6">
+
+                <div class="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                    <div>
+                        <h2 class="text-base font-semibold text-[#bd6688]">
+                            Daftar Stock Opname
+                        </h2>
+                        <p class="mt-1 text-xs text-[#a68b98]">
+                            Riwayat pemeriksaan stok barang gudang.
+                        </p>
                     </div>
 
+                    @if(in_array(auth()->user()->role, ['server', 'manager', 'staff']))
+                        <a href="{{ route('stock-opname.create') }}"
+                            class="inline-flex items-center justify-center rounded-xl bg-[#bd6688] px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#a95376]">
+                            + Tambah Stock Opname
+                        </a>
+                    @endif
                 </div>
 
-            </div>
-
-        </header>
-
-        <!-- CONTENT -->
-        <section class="content-card">
-
-            <div class="card-header">
-
-                <h2>Daftar Stock Opname</h2>
-
-                @if(in_array(auth()->user()->role, ['server', 'manager', 'staff']))
-                    <a href="{{ route('stock-opname.create') }}" class="btn-add">
-                        + Tambah Stock Opname
-                    </a>
+                {{-- Pesan Berhasil --}}
+                @if(session('success'))
+                    <div class="mb-5 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+                        {{ session('success') }}
+                    </div>
                 @endif
 
-            </div>
+                {{-- Pesan Error --}}
+                @if(session('error'))
+                    <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
-            @if(session('success'))
-                <div class="success">
-                    {{ session('success') }}
-                </div>
-            @endif
+                {{-- Tabel --}}
+                <div class="w-full overflow-hidden rounded-xl">
+                    <table class="w-full table-fixed text-[10px] sm:text-[11px]">
 
-            @if(session('error'))
-                <div class="error">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            <!-- TABLE -->
-            <div class="table-wrapper">
-
-                <table>
-
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Kode Opname</th>
-                            <th>Nama Barang</th>
-                            <th>Stok Sistem</th>
-                            <th>Stok Fisik</th>
-                            <th>Selisih</th>
-                            <th>Tanggal</th>
-                            <th>Petugas</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        @forelse($stockOpnames as $opname)
-
+                        <thead class="bg-[#fff0f5] text-[10px] uppercase text-[#a95376] sm:text-[11px]">
                             <tr>
-                                <td>{{ $loop->iteration }}</td>
-                                <td>{{ $opname->kode_opname }}</td>
-                                <td>{{ $opname->produk->nama_produk ?? '-' }}</td>
-                                <td>{{ $opname->stok_sistem }}</td>
-                                <td>{{ $opname->stok_fisik }}</td>
-                                <td>{{ $opname->selisih }}</td>
-                                <td>{{ $opname->tanggal_opname }}</td>
-                                <td>{{ $opname->user->name ?? '-' }}</td>
-
-                                <td>
-                                    @if($opname->status == 'menunggu' &&
-                                        auth()->user()->role == 'manager')
-
-                                        <a href="{{ route('stock-opname.edit', $opname->id) }}"
-                                           class="btn-add"
-                                           style="padding:6px 12px; font-size:11px;">
-                                            Kelola
-                                        </a>
-
-                                    @else
-
-                                        <span class="status {{ $opname->status }}">
-                                            {{ ucfirst($opname->status) }}
-                                        </span>
-
-                                    @endif
-                                </td>
+                                <th class="w-[5%] px-2 py-2 text-center sm:px-2">No</th>
+                                <th class="w-[13%] break-words px-2 py-2 sm:px-2">Kode Opname</th>
+                                <th class="w-[16%] break-words px-2 py-2 sm:px-2">Nama Barang</th>
+                                <th class="w-[9%] break-words px-2 py-2 sm:px-2">Stok Sistem</th>
+                                <th class="w-[9%] break-words px-2 py-2 sm:px-2">Stok Fisik</th>
+                                <th class="w-[8%] break-words px-2 py-2 sm:px-2">Selisih</th>
+                                <th class="w-[12%] break-words px-2 py-2 sm:px-2">Tanggal</th>
+                                <th class="w-[13%] break-words px-2 py-2 sm:px-2">Petugas</th>
+                                <th class="w-[15%] break-words px-2 py-2 text-center sm:px-2">Status / Aksi</th>
                             </tr>
+                        </thead>
 
-                        @empty
+                        <tbody class="divide-y divide-[#f3dce5]">
 
-                            <tr>
-                                <td colspan="9" class="empty">
-                                    Belum ada data Stock Opname.
-                                </td>
-                            </tr>
+                            @forelse($stockOpnames as $opname)
+                                <tr class="transition hover:bg-[#fffafd]">
 
-                        @endforelse
+                                    <td class="break-words px-2 py-2 text-center sm:px-2">
+                                        {{ $loop->iteration }}
+                                    </td>
 
-                    </tbody>
+                                    <td class="break-words px-2 py-2 sm:px-2">
+                                        {{ $opname->kode_opname }}
+                                    </td>
 
-                </table>
+                                    <td class="break-words px-2 py-2 sm:px-2">
+                                        {{ $opname->produk->nama_produk ?? '-' }}
+                                    </td>
 
-            </div>
+                                    <td class="break-words px-2 py-2 sm:px-2">
+                                        {{ $opname->stok_sistem }}
+                                    </td>
 
-        </section>
+                                    <td class="break-words px-2 py-2 sm:px-2">
+                                        {{ $opname->stok_fisik }}
+                                    </td>
 
+                                    <td class="break-words px-2 py-2 sm:px-2">
+                                        {{ $opname->selisih }}
+                                    </td>
+
+                                    <td class="break-words px-2 py-2 sm:px-2">
+                                        {{ $opname->tanggal_opname }}
+                                    </td>
+
+                                    <td class="break-words px-2 py-2 sm:px-2">
+                                        {{ $opname->user->name ?? '-' }}
+                                    </td>
+
+                                    <td class="px-2 py-2 text-center sm:px-2">
+                                        @if(
+                                            $opname->status == 'menunggu' &&
+                                            in_array(auth()->user()->role, ['manager', 'server'])
+                                        )
+                                            <a href="{{ route('stock-opname.edit', $opname->id) }}"
+                                                class="inline-flex rounded-lg bg-[#bd6688] px-2 py-1.5 text-[10px] font-medium text-white transition hover:bg-[#a95376] sm:px-3">
+                                                Kelola
+                                            </a>
+                                        @else
+                                            <span class="inline-block rounded-full px-2 py-1 text-[9px] font-semibold
+                                                {{ $opname->status == 'selesai' || $opname->status == 'dikonfirmasi'
+                                                    ? 'bg-green-100 text-green-700'
+                                                    : ($opname->status == 'ditolak'
+                                                        ? 'bg-red-100 text-red-700'
+                                                        : 'bg-amber-100 text-amber-700') }}">
+                                                {{ ucfirst($opname->status ?? 'menunggu') }}
+                                            </span>
+                                        @endif
+                                    </td>
+                                </tr>
+
+                            @empty
+                                <tr>
+                                    <td colspan="9" class="px-3 py-10 text-center text-sm text-[#a68b98]">
+                                        Belum ada data Stock Opname.
+                                    </td>
+                                </tr>
+                            @endforelse
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+        </div>
     </main>
 
 </body>

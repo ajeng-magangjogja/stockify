@@ -65,16 +65,15 @@ public function store(Request $request)
 }
 
         
+
 public function edit($id)
 {
-    $stockOpname = StockOpname::with('produk', 'user')->findOrFail($id);
-
-    // Hanya Manager yang boleh mengedit
-    if (auth()->user()->role !== ['manager','server']) {
+    if (!in_array(auth()->user()->role, ['manager', 'server'])) {
         abort(403, 'Kamu tidak memiliki hak akses.');
     }
 
-    // Data yang sudah selesai tidak boleh diedit lagi
+    $stockOpname = StockOpname::with('produk', 'user')->findOrFail($id);
+
     if ($stockOpname->status !== 'menunggu') {
         return redirect()->route('stock-opname.index')
             ->with('error', 'Stock Opname sudah dikonfirmasi.');
@@ -85,8 +84,7 @@ public function edit($id)
 
 public function update(Request $request, $id)
 {
-    // Hanya Manager yang boleh mengonfirmasi
-    if (auth()->user()->role !== ['manager', 'server']) {
+    if (!in_array(auth()->user()->role, ['manager', 'server'])) {
         abort(403, 'Kamu tidak memiliki hak akses.');
     }
 
@@ -123,7 +121,7 @@ public function update(Request $request, $id)
 
 public function destroy($id)
 {
-    if (auth()->user()->role !== ['manager', 'server']) {
+    if (!in_array(auth()->user()->role, ['manager', 'server'])) {
         abort(403, 'Kamu tidak memiliki hak akses.');
     }
 

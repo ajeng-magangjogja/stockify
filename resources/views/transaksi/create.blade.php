@@ -12,7 +12,7 @@
     @include('partials.akses-alert')
     @include('partials.sidebar')
 
-    <main class="min-h-screen px-5 py-7 md:ml-[255px] md:px-8 lg:px-10">
+    <main class="min-h-screen w-full px-5 py-7 md:ml-[255px] md:w-[calc(100%-255px)] md:px-10 lg:px-12 xl:px-16">
 
         {{-- Header --}}
         <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -105,13 +105,9 @@
         </div>
 
         {{-- Form Transaksi --}}
-        <div class="max-w-3xl rounded-2xl border border-[#f3dce5] bg-white p-5 shadow-sm sm:p-7">
-
-            <a href="{{ route('transaksi.index') }}"
-                class="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#bd6688] hover:text-[#a95376]">
-                <span>←</span>
-                Kembali ke Data Transaksi
-            </a>
+        {{-- Form Transaksi --}}
+<div class="mx-auto w-full max-w-3xl">
+    <div class="rounded-2xl border border-[#f3dce5] bg-white p-5 shadow-sm sm:p-7">
 
             <div class="mb-6 border-b border-[#f5e5eb] pb-4">
                 <h2 class="text-lg font-semibold text-[#bd6688]">
@@ -249,6 +245,7 @@
                 </div>
             </form>
         </div>
+</div>
     </main>
 
 </body>
