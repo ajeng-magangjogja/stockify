@@ -9,7 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('kategoris', function (Blueprint $table) {
-            $table->text('deskripsi')->nullable()->after('nama_kategori');
+            $table->text('deskripsi')
+                ->nullable()
+                ->after('nama_kategori');
         });
     }
 

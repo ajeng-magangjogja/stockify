@@ -27,95 +27,7 @@
                     </p>
                 </div>
 
-                {{-- Dropdown Pengguna --}}
-                <div class="relative">
-                    <button id="userDropdownButton"
-                        data-dropdown-toggle="userDropdown"
-                        data-dropdown-placement="bottom-end"
-                        type="button"
-                        class="inline-flex items-center gap-2 rounded-xl border border-[#f2dce5] bg-white px-4 py-3 text-sm font-semibold text-[#a95778] shadow-sm transition hover:bg-[#fff0f5] focus:outline-none focus:ring-4 focus:ring-[#f5dce6]">
-
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#fce4ec]">
-                            👤
-                        </span>
-
-                        {{ ucfirst(auth()->user()->role) }}
-                        <span>⌄</span>
-                    </button>
-
-                    <div id="userDropdown"
-                        class="z-50 hidden w-72 divide-y divide-[#f5e5eb] rounded-xl border border-[#f2dce5] bg-white shadow-xl">
-
-                        <div class="px-4 py-3">
-                            <p class="text-sm font-semibold text-[#a95778]">
-                                Daftar Akun Pengguna
-                            </p>
-                            <p class="mt-1 truncate text-xs text-[#a68b98]">
-                                {{ auth()->user()->name }}
-                            </p>
-                        </div>
-
-                        @php
-                            $roleUsers = \App\Models\User::orderBy('id')
-                                ->get()
-                                ->groupBy('role');
-                        @endphp
-
-                        <div class="max-h-80 overflow-y-auto p-2">
-                            @foreach([
-                                'admin' => 'Admin',
-                                'manager' => 'Manager',
-                                'staff' => 'Staff'
-                            ] as $role => $label)
-
-                                <div class="border-b border-[#f7eaf0] px-2 py-2 last:border-0">
-
-                                    <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#b18b9d]">
-                                        {{ $label }}
-                                    </p>
-
-                                    @forelse($roleUsers->get($role, collect()) as $account)
-
-                                        <form action="{{ route('account.switch', $account->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
-
-                                            @csrf
-
-                                            <button type="submit"
-                                                @disabled($account->id === auth()->id())
-                                                class="mb-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition
-                                                {{ $account->id === auth()->id() ? 'bg-[#fce4ec] font-semibold text-[#a95778]' : 'text-[#765464] hover:bg-[#fff3f7]' }}">
-
-                                                <span>{{ $account->name }}</span>
-
-                                                <span>
-                                                    {{ $account->id === auth()->id() ? '✓ Aktif' : '→' }}
-                                                </span>
-                                            </button>
-                                        </form>
-
-                                    @empty
-                                        <p class="px-3 py-1 text-xs text-[#b49aa6]">
-                                            Belum ada akun.
-                                        </p>
-                                    @endforelse
-
-                                </div>
-                            @endforeach
-                        </div>
-
-                        @if(in_array(auth()->user()->role, ['admin']))
-                            <div class="p-3">
-                                <a href="{{ route('users.index') }}"
-                                    class="block rounded-lg bg-[#bd6688] px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#a95778]">
-                                    Edit Manajemen Pengguna
-                                </a>
-                            </div>
-                        @endif
-
-                    </div>
-                </div>
+                @include('partials.user-dropdown')
             </header>
 
             {{-- Riwayat Transaksi --}}
@@ -151,22 +63,22 @@
 
                 {{-- Tabel --}}
                 <div class="w-full overflow-hidden rounded-xl">
-    <table class="w-full table-fixed text-left text-[10px] text-[#806776] md:text-xs">
+    <table class="w-full min-w-[1100px] table-fixed text-left text-[10px] text-[#806776] md:text-xs">
 
                         <thead class="bg-[#fdf0f5] text-[11px] uppercase tracking-wide text-[#a95778]">
                             <tr>
-                                <th class="w-[5%] whitespace-nowrap px-2 py-3 text-center">No</th>
-                                <th class="whitespace-nowrap px-1.5 py-3 md:px-2 md:py-3">Kode Transaksi</th>
-                                <th class="whitespace-nowrap px-1.5 py-3 md:px-2 md:py-3">Nama Barang</th>
-                                <th class="whitespace-nowrap px-1.5 py-3 md:px-2 md:py-3">Jenis Transaksi</th>
-                                <th class="whitespace-nowrap px-1.5 py-3 md:px-2 md:py-3">Jumlah</th>
-                                <th class="whitespace-nowrap px-1.5 py-3 md:px-2 md:py-3">Tanggal</th>
-                                <th class="whitespace-nowrap px-1.5 py-3 md:px-2 md:py-3">Pengguna</th>
-                                <td class="break-words px-1.5 py-3 md:px-2">
-    {{ $transaksi->keterangan ?? '-' }}
-</td>
-                                <th class="whitespace-nowrap px-1.5 py-3 md:px-2 md:py-3">Status</th>
-                                <th class="whitespace-nowrap px-1.5 py-3 md:px-2 md:py-3 text-center">Aksi</th>
+                                <thead class="bg-[#fdf0f5] text-[11px] uppercase tracking-wide text-[#a95778]">
+                            <tr>
+                                <th class="w-[3%] px-1 py-3 text-center">No</th>
+                                <th class="w-[16%] px-3 py-3">Kode Transaksi</th>
+                                <th class="w-[15%] px-4 py-3">Nama Barang</th>
+                                <th class="w-[13%] px-3 py-3">Jenis Transaksi</th>
+                                <th class="w-[7%] px-3 py-3">Jumlah</th>
+                                <th class="w-[10%] px-3 py-3">Tanggal</th>
+                                <th class="w-[10%] px-3 py-3">Pengguna</th>
+                                <th class="w-[10%] px-3 py-3">Keterangan</th>
+                                <th class="w-[8%] px-3 py-3">Status</th>
+                                <th class="w-[7%] px-3 py-3 text-center">Aksi</th>
                             </tr>
                         </thead>
 
@@ -175,14 +87,14 @@
 
                                 <tr class="border-b border-[#f7eaf0] bg-white transition hover:bg-[#fff9fb]">
 
-                                    <td class="w-[5%] whitespace-nowrap px-2 py-3 text-center">
+                                    <td class="px-1 py-3 text-center">
                                         {{ $loop->iteration }}
                                     </td>
-                                    <td class="whitespace-nowrap px-1.5 py-3 md:px-2 md:py-3 font-medium text-[#765464]">
+                                    <td class="break-all px-3 py-3 font-medium text-[#765464]">
                                         {{ $transaksi->kode_transaksi }}
                                     </td>
 
-                                    <td class="px-1.5 py-3 md:px-2 md:py-3">
+                                    <td class="whitespace-normal px-4 py-3">
                                         {{ $transaksi->produk->nama_produk ?? '-' }}
                                     </td>
 

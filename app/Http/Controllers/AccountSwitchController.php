@@ -8,14 +8,24 @@ use Illuminate\Support\Facades\Auth;
 
 class AccountSwitchController extends Controller
 {
+    // Berpindah akun pengguna
     public function switch(User $user, Request $request)
     {
         // Pastikan pengguna sudah login
-        if (!Auth::check()) {
-            abort(403, 'Silakan login terlebih dahulu.');
-        }
+        abort_unless(
+            Auth::check(),
+            403,
+            'Silakan login terlebih dahulu.'
+        );
 
-        // Berpindah ke akun yang dipilih
+        // Pastikan role akun tujuan valid
+        abort_unless(
+            in_array($user->role, ['admin', 'manager', 'staff']),
+            403,
+            'Akun yang dipilih tidak valid.'
+        );
+
+        // Berpindah akun
         Auth::login($user);
 
         // Perbarui session

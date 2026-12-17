@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    // Membuat tabel users
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -22,9 +20,7 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+    // Menghapus tabel users jika migration dibatalkan
     public function down(): void
     {
         Schema::dropIfExists('users');

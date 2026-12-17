@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Menambahkan kolom nama_kategori
     public function up(): void
     {
         Schema::table('kategoris', function (Blueprint $table) {
@@ -13,6 +14,7 @@ return new class extends Migration
         });
     }
 
+    // Menghapus kolom nama_kategori
     public function down(): void
     {
         Schema::table('kategoris', function (Blueprint $table) {

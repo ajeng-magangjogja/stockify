@@ -3,92 +3,106 @@
 namespace App\Http\Controllers;
 
 use App\Models\Produk;
-use App\Models\Kategori;
+use App\Services\ProdukService;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class ProdukController extends Controller
 {
-    // Menampilkan daftar barang
+    protected $produkService;
+
+    public function __construct(ProdukService $produkService)
+    {
+        $this->produkService = $produkService;
+    }
+
+    /**
+     * Menampilkan daftar barang.
+     */
     public function index()
     {
-        $produks = Produk::with('kategori')->latest()->get();
+        $produks = $this->produkService->getAllActive();
 
         return view('produk.index', compact('produks'));
     }
 
-    // Menampilkan form tambah barang
+    /**
+     * Menampilkan form tambah barang.
+     */
     public function create()
     {
-        $kategoris = Kategori::all();
+        $this->authorizeManager();
+
+        $kategoris = $this->produkService->getAllCategories();
 
         return view('produk.create', compact('kategoris'));
     }
 
-    // Menyimpan barang baru
+    /**
+     * Menyimpan barang baru.
+     */
     public function store(Request $request)
     {
-        $request->validate([
-            'nama_produk' => 'required|string|max:255',
-            'kode_produk' => 'required|string|max:255|unique:produks,kode_produk',
-            'kategori_id' => 'required|exists:kategoris,id',
-            'stok' => 'required|integer|min:0',
-            'satuan' => 'required|string|max:50',
-            'harga' => 'required|numeric|min:0',
-            'ukuran' => 'nullable|string|max:100',
-            'warna' => 'nullable|string|max:100',
-            'berat' => 'nullable|numeric|min:0',
-            'stok_minimum' => 'required|integer|min:0',
-        ]);
+        $this->authorizeManager();
 
-        Produk::create($request->all());
+        $this->produkService->create($request->all());
 
         return redirect()->route('produk.index')
-            ->with('success', 'Barang berhasil ditambahkan!');
+            ->with('success', 'Barang berhasil ditambahkan.');
     }
 
-    // Menampilkan form edit barang
+    /**
+     * Menampilkan form edit barang.
+     */
     public function edit(Produk $produk)
     {
-        $kategoris = Kategori::all();
+        $this->authorizeManager();
+
+        abort_unless($produk->aktif, 404);
+
+        $kategoris = $this->produkService->getAllCategories();
 
         return view('produk.edit', compact('produk', 'kategoris'));
     }
 
-    // Memperbarui barang
+    /**
+     * Memperbarui data barang.
+     */
     public function update(Request $request, Produk $produk)
     {
-        $request->validate([
-            'nama_produk' => 'required|string|max:255',
-            'kode_produk' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('produks', 'kode_produk')
-                    ->ignore($produk->id),
-            ],
-            'kategori_id' => 'required|exists:kategoris,id',
-            'stok' => 'required|integer|min:0',
-            'stok_minimum' => 'required|integer|min:0',
-            'satuan' => 'required|string|max:50',
-            'harga' => 'required|numeric|min:0',
-            'ukuran' => 'nullable|string|max:100',
-            'warna' => 'nullable|string|max:100',
-            'berat' => 'nullable|numeric|min:0',
-        ]);
+        $this->authorizeManager();
 
-        $produk->update($request->all());
+        abort_unless($produk->aktif, 404);
+
+        $this->produkService->update($produk, $request->all());
 
         return redirect()->route('produk.index')
-            ->with('success', 'Barang berhasil diperbarui!');
+            ->with('success', 'Barang berhasil diperbarui.');
     }
 
-    // Menghapus barang
+    /**
+     * Menonaktifkan barang tanpa menghapus riwayat.
+     */
     public function destroy(Produk $produk)
     {
-        $produk->delete();
+        $this->authorizeManager();
+
+        abort_unless($produk->aktif, 404);
+
+        $this->produkService->deactivate($produk);
 
         return redirect()->route('produk.index')
-            ->with('success', 'Barang berhasil dihapus!');
+            ->with('success', 'Barang berhasil dinonaktifkan. Riwayat transaksi dan stock opname tetap tersimpan.');
+    }
+
+    /**
+     * Memastikan hanya Manager yang dapat mengelola barang.
+     */
+    private function authorizeManager()
+    {
+        abort_unless(
+            auth()->check() && auth()->user()->role === 'manager',
+            403,
+            'Anda tidak memiliki akses untuk melakukan tindakan ini.'
+        );
     }
 }

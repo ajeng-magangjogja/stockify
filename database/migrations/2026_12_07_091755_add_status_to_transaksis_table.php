@@ -9,9 +9,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('transaksis', function (Blueprint $table) {
-            $table->enum('status', ['persiapan', 'menunggu_konfirmasi', 'dikonfirmasi'])
-                ->default('dikonfirmasi')
-                ->after('jenis_transaksi');
+            $table->enum('status', [
+                'persiapan',
+                'menunggu_konfirmasi',
+                'dikonfirmasi',
+            ])->default('dikonfirmasi')->after('jenis_transaksi');
         });
     }
 

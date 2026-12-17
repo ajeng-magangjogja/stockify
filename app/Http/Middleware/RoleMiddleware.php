@@ -14,16 +14,12 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
-        // Server boleh mengakses semua fitur
-        if (Auth::user()->role === 'server') {
-            return $next($request);
+        // Periksa hak akses berdasarkan role pengguna
+        if (!in_array(Auth::user()->role, $roles)) {
+            return redirect()->back()
+                ->with('error', 'Anda tidak memiliki akses untuk membuka halaman ini.');
         }
 
-        // Jika role tidak memiliki izin, kembali ke Dashboard
-        if (!in_array(Auth::user()->role, $roles)) {
-        return redirect()->back()
-        ->with('error', 'Anda tidak memiliki akses untuk membuka halaman ini.');
-        }
         return $next($request);
     }
 }

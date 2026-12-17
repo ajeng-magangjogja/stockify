@@ -6,20 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
-{
-    Schema::table('produks', function (Blueprint $table) {
-        $table->integer('stok_minimum')->default(5)->after('stok');
-    });
-}
+    {
+        Schema::table('produks', function (Blueprint $table) {
+            $table->integer('stok_minimum')
+                ->default(5)
+                ->after('stok');
+        });
+    }
 
-public function down(): void
-{
-    Schema::table('produks', function (Blueprint $table) {
-        $table->dropColumn('stok_minimum');
-    });
-}
+    public function down(): void
+    {
+        Schema::table('produks', function (Blueprint $table) {
+            $table->dropColumn('stok_minimum');
+        });
+    }
 };

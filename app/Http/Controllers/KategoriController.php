@@ -2,34 +2,34 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Kategori;
+use App\Services\KategoriService;
 use Illuminate\Http\Request;
 
 class KategoriController extends Controller
 {
+    protected $kategoriService;
+
+    public function __construct(KategoriService $kategoriService)
+    {
+        $this->kategoriService = $kategoriService;
+    }
+
     public function index()
     {
-        $kategoris = Kategori::all();
-
+        $kategoris = $this->kategoriService->getAll();
         return view('kategori.index', compact('kategoris'));
     }
 
     public function create()
     {
+        $this->authorizeAdmin();
         return view('kategori.create');
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nama_kategori' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
-        ]);
-
-        Kategori::create([
-            'nama_kategori' => $request->nama_kategori,
-            'deskripsi' => $request->deskripsi,
-        ]);
+        $this->authorizeAdmin();
+        $this->kategoriService->create($request->all());
 
         return redirect()->route('kategori.index')
             ->with('success', 'Kategori berhasil ditambahkan.');
@@ -37,24 +37,16 @@ class KategoriController extends Controller
 
     public function edit($id)
     {
-        $kategori = Kategori::findOrFail($id);
+        $this->authorizeAdmin();
+        $kategori = $this->kategoriService->findById($id);
 
         return view('kategori.edit', compact('kategori'));
     }
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'nama_kategori' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
-        ]);
-
-        $kategori = Kategori::findOrFail($id);
-
-        $kategori->update([
-            'nama_kategori' => $request->nama_kategori,
-            'deskripsi' => $request->deskripsi,
-        ]);
+        $this->authorizeAdmin();
+        $this->kategoriService->update($id, $request->all());
 
         return redirect()->route('kategori.index')
             ->with('success', 'Kategori berhasil diperbarui.');
@@ -62,17 +54,19 @@ class KategoriController extends Controller
 
     public function destroy($id)
     {
-        $kategori = Kategori::findOrFail($id);
-
-        // Periksa apakah kategori masih digunakan oleh barang
-        if ($kategori->produks()->exists()) {
-            return redirect()->route('kategori.index')
-                ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh data barang. Hapus atau pindahkan barang terkait terlebih dahulu.');
-        }
-
-        $kategori->delete();
+        $this->authorizeAdmin();
+        $result = $this->kategoriService->delete($id);
 
         return redirect()->route('kategori.index')
-            ->with('success', 'Kategori berhasil dihapus.');
+            ->with($result['success'] ? 'success' : 'error', $result['message']);
+    }
+
+    private function authorizeAdmin()
+    {
+        abort_unless(
+            auth()->check() && auth()->user()->role === 'admin',
+            403,
+            'Anda tidak memiliki akses untuk melakukan tindakan ini.'
+        );
     }
 }

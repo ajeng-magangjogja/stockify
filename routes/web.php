@@ -1,6 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
+
+use App\Models\Produk;
+
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\KategoriController;
@@ -12,154 +18,210 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AccountSwitchController;
 
+
+// ======================================
+// HALAMAN UTAMA
+// ======================================
+
 Route::get('/', function () {
     return redirect('/login');
 });
 
-    // Login
+
+// ======================================
+// LOGIN DAN REGISTER
+// ======================================
+
 Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login']);
 
-    // Register
 Route::get('/register', [AuthController::class, 'showRegister'])
     ->name('register');
 
 Route::post('/register', [AuthController::class, 'register']);
 
-    // Dashboard hanya untuk pengguna yang sudah login
+
+// ======================================
+// RESET PASSWORD KHUSUS LOKAL
+// ======================================
+
+Route::middleware('guest')->group(function () {
+
+    // Membuka halaman reset password
+    Route::get('/forgot-password', function () {
+        abort_unless(app()->environment('local'), 404);
+
+        return view('auth.reset-password');
+    })->name('password.request');
+
+    // Menyimpan password baru
+    Route::post('/reset-password', function (Request $request) {
+
+        abort_unless(app()->environment('local'), 404);
+
+        $validated = $request->validate([
+            'email' => 'required|email|exists:users,email',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $user = \App\Models\User::where('email', $validated['email'])
+            ->firstOrFail();
+
+        $user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return redirect()->route('login')
+            ->with('status', 'Password berhasil diperbarui. Silakan login.');
+
+    })->name('password.update');
+
+});
+
+
+// ======================================
+// DASHBOARD
+// ======================================
+
 Route::get('/dashboard', function () {
 
-    $totalKategori = \Illuminate\Support\Facades\DB::table('kategoris')->count();
+    $totalKategori = DB::table('kategoris')->count();
 
-    $totalBarang = \Illuminate\Support\Facades\DB::table('produks')->count();
+    $totalBarang = DB::table('produks')->count();
 
-    $totalMasuk = \Illuminate\Support\Facades\DB::table('transaksis')
+    $totalMasuk = DB::table('transaksis')
         ->where('jenis_transaksi', 'masuk')
         ->sum('jumlah');
 
-    $totalKeluar = \Illuminate\Support\Facades\DB::table('transaksis')
+    $totalKeluar = DB::table('transaksis')
         ->where('jenis_transaksi', 'keluar')
         ->sum('jumlah');
 
-    $barangTerbaru = \App\Models\Produk::with('kategori')
+    $barangTerbaru = Produk::with('kategori')
         ->latest()
         ->take(5)
         ->get();
 
-        $stokMenipis = \App\Models\Produk::whereColumn(
-    'stok',
-    '<=',
-    'stok_minimum'
-)->get();
+    $stokMenipis = Produk::whereColumn(
+        'stok',
+        '<=',
+        'stok_minimum'
+    )->get();
 
     return view('dashboard', compact(
         'totalKategori',
         'totalBarang',
         'totalMasuk',
         'totalKeluar',
-        'barangTerbaru'
+        'barangTerbaru',
+        'stokMenipis'
     ));
 
 })->middleware('auth')->name('dashboard');
 
-    // Logout
+
+// ======================================
+// LOGOUT
+// ======================================
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-    
-    // Data Barang
-Route::middleware(['auth'])->group(function () {
 
-    // Semua role boleh melihat daftar produk
-    Route::resource('produk', ProdukController::class)
-        ->only(['index'])
-        ->middleware('role:admin,manager,server,staff');
+// ======================================
+// DATA BARANG
+// ======================================
 
-    // Hanya Manager yang boleh mengelola produk
-    Route::resource('produk', ProdukController::class)
-        ->except(['index', 'show'])
-        ->middleware('role:manager,server');
+// Tambah, simpan, edit, update, hapus: Manager
+Route::resource('produk', ProdukController::class)
+    ->except(['index', 'show'])
+    ->middleware(['auth', 'role:manager']);
 
-});
+// Lihat data barang: semua role
+Route::resource('produk', ProdukController::class)
+    ->only(['index', 'show'])
+    ->middleware(['auth', 'role:admin,manager,staff']);
 
-    // Data Kategori
-Route::middleware(['auth'])->group(function () {
 
+// ======================================
+// DATA KATEGORI
+// ======================================
+
+Route::middleware('auth')->group(function () {
+
+    // Admin dan Manager boleh melihat
     Route::get('/kategori', [KategoriController::class, 'index'])
-        ->middleware('role:admin,manager,server')
+        ->middleware('role:admin,manager')
         ->name('kategori.index');
 
+    // Hanya Admin boleh mengelola
     Route::resource('kategori', KategoriController::class)
         ->except(['index'])
-        ->middleware('role:admin,server');
+        ->middleware('role:admin');
 
 });
 
-    
 
-// Data Supplier
-Route::middleware(['auth'])->group(function () {
+// ======================================
+// DATA SUPPLIER
+// ======================================
 
-    // Admin, Manager, dan Server boleh melihat supplier
+Route::middleware('auth')->group(function () {
+
+    // Admin dan Manager boleh melihat
     Route::get('/supplier', [SupplierController::class, 'index'])
-        ->middleware('role:admin,manager,server')
+        ->middleware('role:admin,manager')
         ->name('supplier.index');
 
-    // Admin dan Server boleh menambah supplier
-    Route::get('/supplier/create', [SupplierController::class, 'create'])
-        ->middleware('role:admin,server')
-        ->name('supplier.create');
-
-    Route::post('/supplier', [SupplierController::class, 'store'])
-        ->middleware('role:admin,server')
-        ->name('supplier.store');
-
-    // Admin dan Server boleh mengedit supplier
-    Route::get('/supplier/{supplier}/edit', [SupplierController::class, 'edit'])
-        ->middleware('role:admin,server')
-        ->name('supplier.edit');
-
-    Route::put('/supplier/{supplier}', [SupplierController::class, 'update'])
-        ->middleware('role:admin,server')
-        ->name('supplier.update');
-
-    // Admin dan Server boleh menghapus supplier
-    Route::delete('/supplier/{supplier}', [SupplierController::class, 'destroy'])
-        ->middleware('role:admin,server')
-        ->name('supplier.destroy');
+    // Hanya Admin boleh mengelola
+    Route::resource('supplier', SupplierController::class)
+        ->except(['index'])
+        ->middleware('role:admin');
 
 });
 
 
-// Transaksi
-Route::middleware(['auth'])->group(function () {
+// ======================================
+// TRANSAKSI
+// ======================================
+
+Route::middleware('auth')->group(function () {
+
+    // Semua role boleh melihat transaksi
     Route::get('/transaksi', [TransaksiController::class, 'index'])
-        ->middleware('role:admin,manager,staff,server')
+        ->middleware('role:admin,manager,staff')
         ->name('transaksi.index');
 
-    // Tambah transaksi harus diletakkan sebelum route detail
+    // Manager dan Staff boleh menambah
     Route::get('/transaksi/create', [TransaksiController::class, 'create'])
-        ->middleware('role:manager,staff,server')
+        ->middleware('role:manager,staff')
         ->name('transaksi.create');
 
     Route::post('/transaksi', [TransaksiController::class, 'store'])
-        ->middleware('role:manager,staff,server')
+        ->middleware('role:manager,staff')
         ->name('transaksi.store');
 
+    // Hanya Manager boleh mengonfirmasi
     Route::post('/transaksi/{id}/konfirmasi', [TransaksiController::class, 'konfirmasi'])
-        ->middleware('role:manager,staff,server')
+        ->middleware('role:manager')
         ->name('transaksi.konfirmasi');
 
+    // Semua role boleh melihat detail
     Route::get('/transaksi/{transaksi}', [TransaksiController::class, 'show'])
-        ->middleware('role:admin,manager,staff,server')
+        ->middleware('role:admin,manager,staff')
         ->name('transaksi.show');
+
 });
-   
-// Laporan - Admin dan Manager
-Route::middleware(['auth', 'role:admin,server,manager,staff'])->group(function () {
+
+
+// ======================================
+// LAPORAN
+// ======================================
+
+Route::middleware(['auth', 'role:admin,manager,staff'])->group(function () {
 
     Route::get('/laporan', [LaporanController::class, 'index'])
         ->name('laporan.index');
@@ -173,53 +235,68 @@ Route::middleware(['auth', 'role:admin,server,manager,staff'])->group(function (
 });
 
 
-// Stock Opname
-Route::middleware(['auth'])->group(function () {
+// ======================================
+// STOCK OPNAME
+// ======================================
+
+Route::middleware('auth')->group(function () {
 
     // Semua role boleh melihat
     Route::get('/stock-opname', [StockOpnameController::class, 'index'])
-        ->middleware('role:server,admin,manager,staff')
+        ->middleware('role:admin,manager,staff')
         ->name('stock-opname.index');
 
-    // Manager, Staff, dan Server boleh menambah
+    // Manager dan Staff boleh menambah
     Route::get('/stock-opname/create', [StockOpnameController::class, 'create'])
-        ->middleware('role:server,manager,staff')
+        ->middleware('role:manager,staff')
         ->name('stock-opname.create');
 
     Route::post('/stock-opname', [StockOpnameController::class, 'store'])
-        ->middleware('role:server,manager,staff')
+        ->middleware('role:manager,staff')
         ->name('stock-opname.store');
 
-    // Manager dan Server boleh mengedit
+    // Hanya Manager boleh mengedit
     Route::get('/stock-opname/{stock_opname}/edit', [StockOpnameController::class, 'edit'])
-        ->middleware('role:manager,server')
+        ->middleware('role:manager')
         ->name('stock-opname.edit');
 
     Route::put('/stock-opname/{stock_opname}', [StockOpnameController::class, 'update'])
-        ->middleware('role:manager,server')
+        ->middleware('role:manager')
         ->name('stock-opname.update');
 
-    // Manager dan Server boleh menghapus
+    // Hanya Manager boleh menghapus
     Route::delete('/stock-opname/{stock_opname}', [StockOpnameController::class, 'destroy'])
-        ->middleware('role:manager,server')
+        ->middleware('role:manager')
         ->name('stock-opname.destroy');
 
 });
 
 
-// Manajemen Pengguna - khusus Admin
-Route::middleware(['auth', 'role:admin,server'])->group(function () {
+// ======================================
+// MANAJEMEN PENGGUNA
+// ======================================
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
     Route::resource('users', UserController::class)
         ->except(['show']);
+
 });
 
-    // User
-Route::middleware(['auth'])->post(
-    '/switch-account/{user}',
-    [AccountSwitchController::class, 'switch']
-)->name('account.switch');
 
-// Profil - khusus Admin
+// ======================================
+// GANTI AKUN
+// ======================================
+
+Route::post('/switch-account/{user}', [AccountSwitchController::class, 'switch'])
+    ->middleware('auth')
+    ->name('account.switch');
+
+
+// ======================================
+// PROFIL
+// ======================================
+
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/profil', [ProfilController::class, 'index'])

@@ -9,6 +9,25 @@ use Illuminate\Validation\Rule;
 
 class ProfilController extends Controller
 {
+    /**
+     * Membatasi akses profil hanya untuk Admin.
+     */
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            abort_unless(
+                Auth::check() && Auth::user()->role === 'admin',
+                403,
+                'Anda tidak memiliki akses untuk membuka halaman ini.'
+            );
+
+            return $next($request);
+        });
+    }
+
+    /**
+     * Menampilkan halaman profil pengguna.
+     */
     public function index()
     {
         $user = Auth::user();
@@ -16,11 +35,14 @@ class ProfilController extends Controller
         return view('profil.index', compact('user'));
     }
 
+    /**
+     * Memperbarui data profil pengguna.
+     */
     public function update(Request $request)
     {
         $user = Auth::user();
 
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => [
                 'required',
@@ -28,19 +50,19 @@ class ProfilController extends Controller
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
-            'password' => 'nullable|min:8|confirmed',
+            'password' => 'nullable|string|min:8|confirmed',
         ]);
 
-        $user->name = $request->name;
-        $user->email = $request->email;
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
 
-        if ($request->filled('password')) {
-            $user->password = Hash::make($request->password);
+        if (!empty($validated['password'])) {
+            $user->password = Hash::make($validated['password']);
         }
 
         $user->save();
 
         return redirect()->route('profil.index')
-            ->with('success', 'Profil berhasil diperbarui!');
+            ->with('success', 'Profil berhasil diperbarui.');
     }
 }

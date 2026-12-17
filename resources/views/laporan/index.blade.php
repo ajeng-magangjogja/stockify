@@ -24,75 +24,7 @@
                     Ringkasan dan riwayat aktivitas persediaan barang.
                 </p>
             </div>
-
-            <!-- DROPDOWN PENGGUNA -->
-            <div class="relative shrink-0">
-                <button id="userDropdownButton"
-                    data-dropdown-toggle="userDropdown"
-                    data-dropdown-placement="bottom-end"
-                    type="button"
-                    class="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#A95778] shadow-sm hover:bg-[#FCE4EC]">
-                    👤 {{ ucfirst(auth()->user()->role) }}
-                    <span>⌄</span>
-                </button>
-
-                <div id="userDropdown"
-                    class="z-50 hidden w-64 rounded-xl border border-[#f0dce4] bg-white p-3 shadow-lg">
-
-                    <p class="mb-2 text-xs font-bold text-[#A95778]">
-                        Daftar Akun Pengguna
-                    </p>
-
-                    @php
-                        $roleUsers = \App\Models\User::orderBy('id')->get()->groupBy('role');
-                    @endphp
-
-                    @foreach([
-                        'admin' => 'Admin',
-                        'manager' => 'Manager',
-                        'staff' => 'Staff',
-                    ] as $role => $label)
-
-                        <div class="border-b border-[#f5e5eb] py-2 last:border-0">
-                            <p class="mb-1 text-[10px] font-bold uppercase text-[#a68b98]">
-                                {{ $label }}
-                            </p>
-
-                            @forelse($roleUsers->get($role, collect()) as $account)
-                                <form action="{{ route('account.switch', $account->id) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
-                                    @csrf
-
-                                    <button type="submit"
-                                        @disabled($account->id === auth()->id())
-                                        class="w-full rounded-md px-2 py-2 text-left text-xs
-                                        {{ $account->id === auth()->id()
-                                            ? 'bg-[#FCE4EC] font-semibold text-[#A95778]'
-                                            : 'text-[#765464] hover:bg-[#fff5f8]' }}">
-                                        {{ $account->name }}
-
-                                        @if($account->id === auth()->id())
-                                            <span class="float-right">✓ Aktif</span>
-                                        @else
-                                            <span class="float-right">→</span>
-                                        @endif
-                                    </button>
-                                </form>
-                            @empty
-                                <p class="text-xs text-[#a68b98]">Belum ada akun.</p>
-                            @endforelse
-                        </div>
-                    @endforeach
-
-                    @if(in_array(auth()->user()->role, ['admin']))
-                        <a href="{{ route('users.index') }}"
-                            class="mt-2 block rounded-lg bg-[#BD6688] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#a65377]">
-                            Edit Manajemen Pengguna
-                        </a>
-                    @endif
-                </div>
-            </div>
+@include('partials.user-dropdown')
         </div>
 
         <!-- RINGKASAN DAN GRAFIK -->

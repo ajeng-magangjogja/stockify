@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
 class AuthController extends Controller
 {
+    // Menampilkan halaman login
     public function showLogin()
     {
         return view('login');
     }
 
+    // Memproses login
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -27,16 +29,20 @@ class AuthController extends Controller
             return redirect()->intended('/dashboard');
         }
 
-        return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ])->onlyInput('email');
+        return back()
+            ->withErrors([
+                'email' => 'Email atau password salah.',
+            ])
+            ->onlyInput('email');
     }
 
+    // Menampilkan halaman register
     public function showRegister()
     {
         return view('register');
     }
 
+    // Memproses pendaftaran akun
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -49,6 +55,7 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => 'staff',
         ]);
 
         Auth::login($user);
@@ -58,6 +65,7 @@ class AuthController extends Controller
         return redirect('/dashboard');
     }
 
+    // Memproses logout
     public function logout(Request $request)
     {
         Auth::logout();

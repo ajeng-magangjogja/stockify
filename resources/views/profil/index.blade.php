@@ -26,73 +26,7 @@
                         Kelola informasi profil dan akun Stockify.
                     </p>
                 </div>
-
-                <!-- DROPDOWN AKUN -->
-                <div class="relative shrink-0">
-                    <button id="userDropdownButton"
-                        data-dropdown-toggle="userDropdown"
-                        data-dropdown-placement="bottom-end"
-                        type="button"
-                        class="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-2 text-[10px] font-semibold text-[#A95778] shadow-sm ring-1 ring-[#f0dce4] hover:bg-[#FCE4EC] sm:px-3 sm:text-xs">
-                        👤 {{ ucfirst(auth()->user()->role) }}
-                        <span>⌄</span>
-                    </button>
-
-                    <div id="userDropdown"
-                        class="z-50 hidden max-h-[350px] w-56 overflow-y-auto rounded-xl border border-[#f0dce4] bg-white p-3 shadow-lg">
-
-                        <p class="mb-2 text-xs font-semibold text-[#A95778]">
-                            Daftar Akun Pengguna
-                        </p>
-
-                        @php
-                            $roleUsers = \App\Models\User::orderBy('id')->get()->groupBy('role');
-                        @endphp
-
-                        @foreach([
-                            'server' => 'Server',
-                            'admin' => 'Admin',
-                            'manager' => 'Manager',
-                            'staff' => 'Staff'
-                        ] as $role => $label)
-
-                            <div class="border-b border-[#f5e5eb] py-2">
-                                <p class="mb-1 text-[10px] font-semibold text-[#a68b98]">
-                                    {{ $label }}
-                                </p>
-
-                                @forelse($roleUsers->get($role, collect()) as $account)
-                                    <form action="{{ route('account.switch', $account->id) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Beralih ke akun {{ $account->name }}?')">
-                                        @csrf
-
-                                        <button type="submit"
-                                            @disabled($account->id === auth()->id())
-                                            class="mb-1 flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-[11px]
-                                            {{ $account->id === auth()->id()
-                                                ? 'bg-[#FCE4EC] font-semibold text-[#A95778]'
-                                                : 'text-[#765464] hover:bg-[#fff5f8]' }}">
-                                            {{ $account->name }}
-                                            {{ $account->id === auth()->id() ? '✓ Aktif' : '→' }}
-                                        </button>
-                                    </form>
-                                @empty
-                                    <p class="text-[10px] text-[#a68b98]">
-                                        Belum ada akun.
-                                    </p>
-                                @endforelse
-                            </div>
-                        @endforeach
-
-                        @if(in_array(auth()->user()->role, ['admin', 'server']))
-                            <a href="{{ route('users.index') }}"
-                                class="mt-2 block rounded-lg bg-[#BD6688] px-2 py-2 text-center text-[10px] font-semibold text-white hover:bg-[#a95778]">
-                                Edit Manajemen Pengguna
-                            </a>
-                        @endif
-                    </div>
-                </div>
+                @include('partials.user-dropdown')
             </div>
 
             <!-- NOTIFIKASI -->
@@ -181,22 +115,25 @@
     @enderror
 </div>
 
-
-                       
-<div>
+<div class="w-full min-w-0">
     <label for="password_confirmation" class="mb-2 block text-xs font-semibold sm:text-sm">
         Konfirmasi Password
     </label>
 
-    <div class="relative">
-        <input type="password" id="password_confirmation"
+    <div class="relative w-full">
+        <input
+            type="password"
+            id="password_confirmation"
             name="password_confirmation"
             placeholder="Ulangi password"
-            class="w-full min-w-0 rounded-lg border border-[#e8c5d4] bg-[#fffafd] p-3 pr-12 text-xs text-[#765464] outline-none focus:border-[#BD6688] focus:ring-1 focus:ring-[#f5d1df] sm:text-sm">
+            class="block w-full min-w-0 rounded-lg border border-[#e8c5d4] bg-[#fffafd] p-3 pr-12 text-xs text-[#765464] outline-none focus:border-[#BD6688] focus:ring-1 focus:ring-[#f5d1df] sm:text-sm"
+        >
 
-        <button type="button"
+        <button
+            type="button"
             onclick="togglePassword('password_confirmation', 'confirmationIcon')"
-            class="absolute right-3 top-1/2 -translate-y-1/2 text-lg text-[#BD6688] hover:text-[#a95778]">
+            class="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center text-base text-[#BD6688] hover:text-[#a95778]"
+        >
             <span id="confirmationIcon">👁️</span>
         </button>
     </div>

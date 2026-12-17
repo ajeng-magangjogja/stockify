@@ -28,14 +28,7 @@ class OnlineUsersSeeder extends Seeder
                 'email' => 'staff@stockify.id',
                 'password' => 'Staff123!',
                 'role' => 'staff',
-            ],
-            [
-                'name' => 'Server',
-                'email' => 'server@stockify',
-                'password' => 'Server123!',
-                'role' => 'server',
-            ],
-        ];
+            ],        ];
 
         foreach ($accounts as $account) {
             $exists = DB::table('users')

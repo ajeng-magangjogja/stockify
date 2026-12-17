@@ -2,140 +2,103 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\StockOpname;
-use App\Models\Produk;
+use App\Services\StockOpnameService;
 use Illuminate\Http\Request;
 
 class StockOpnameController extends Controller
 {
+    protected $stockOpnameService;
+
+    public function __construct(StockOpnameService $stockOpnameService)
+    {
+        $this->stockOpnameService = $stockOpnameService;
+    }
+
+    // Menampilkan daftar Stock Opname
     public function index()
     {
-        $stockOpnames = StockOpname::with(['produk', 'user'])
-            ->latest()
-            ->get();
+        $stockOpnames = $this->stockOpnameService->getAll();
 
         return view('stock-opname.index', compact('stockOpnames'));
     }
 
-    
-public function create()
-{
-    if (!in_array(auth()->user()->role, ['manager', 'staff', 'server'])) {
-        abort(403, 'Kamu tidak memiliki hak akses.');
+    // Menampilkan form tambah
+    public function create()
+    {
+        $this->authorizeRoles(['manager', 'staff']);
+
+        $produks = $this->stockOpnameService->getActiveProducts();
+
+        return view('stock-opname.create', compact('produks'));
     }
 
-    $produks = Produk::orderBy('nama_produk')->get();
+    // Menyimpan Stock Opname
+    public function store(Request $request)
+    {
+        $this->authorizeRoles(['manager', 'staff']);
 
-    return view('stock-opname.create', compact('produks'));
-}
+        $this->stockOpnameService->store(
+            $request->all(),
+            auth()->id()
+        );
 
-public function store(Request $request)
-{
-    if (!in_array(auth()->user()->role, ['manager', 'staff', 'server'])) {
-        abort(403, 'Kamu tidak memiliki hak akses.');
-    }
-
-    $request->validate([
-        'produk_id' => 'required|exists:produks,id',
-        'stok_fisik' => 'required|integer|min:0',
-        'tanggal_opname' => 'required|date',
-        'keterangan' => 'nullable|string',
-    ]);
-
-    $produk = Produk::findOrFail($request->produk_id);
-
-    $stokSistem = $produk->stok;
-    $stokFisik = $request->stok_fisik;
-
-    StockOpname::create([
-        'kode_opname' => 'OP-' . now()->format('YmdHis'),
-        'produk_id' => $produk->id,
-        'stok_sistem' => $stokSistem,
-        'stok_fisik' => $stokFisik,
-        'selisih' => $stokFisik - $stokSistem,
-        'tanggal_opname' => $request->tanggal_opname,
-        'keterangan' => $request->keterangan,
-        'user_id' => auth()->id(),
-        'status' => 'menunggu',
-    ]);
-
-    return redirect()
-        ->route('stock-opname.index')
-        ->with('success', 'Data Stock Opname berhasil disimpan.');
-}
-
-        
-
-public function edit($id)
-{
-    if (!in_array(auth()->user()->role, ['manager', 'server'])) {
-        abort(403, 'Kamu tidak memiliki hak akses.');
-    }
-
-    $stockOpname = StockOpname::with('produk', 'user')->findOrFail($id);
-
-    if ($stockOpname->status !== 'menunggu') {
         return redirect()->route('stock-opname.index')
-            ->with('error', 'Stock Opname sudah dikonfirmasi.');
+            ->with('success', 'Data Stock Opname berhasil disimpan.');
     }
 
-    return view('stock-opname.edit', compact('stockOpname'));
-}
+    // Menampilkan form edit
+    public function edit($id)
+    {
+        $this->authorizeRoles(['manager']);
 
-public function update(Request $request, $id)
-{
-    if (!in_array(auth()->user()->role, ['manager', 'server'])) {
-        abort(403, 'Kamu tidak memiliki hak akses.');
+        $stockOpname = $this->stockOpnameService->findById($id);
+
+        if ($stockOpname->status !== 'menunggu') {
+            return redirect()->route('stock-opname.index')
+                ->with('error', 'Stock Opname sudah dikonfirmasi.');
+        }
+
+        return view('stock-opname.edit', compact('stockOpname'));
     }
 
-    $stockOpname = StockOpname::findOrFail($id);
+    // Memperbarui dan mengonfirmasi Stock Opname
+    public function update(Request $request, $id)
+    {
+        $this->authorizeRoles(['manager']);
 
-    if ($stockOpname->status !== 'menunggu') {
+        $result = $this->stockOpnameService->confirm(
+            $id,
+            $request->all()
+        );
+
         return redirect()->route('stock-opname.index')
-            ->with('error', 'Stock Opname sudah dikonfirmasi.');
+            ->with(
+                $result['success'] ? 'success' : 'error',
+                $result['message']
+            );
     }
 
-    $request->validate([
-        'stok_fisik' => 'required|integer|min:0',
-        'tanggal_opname' => 'required|date',
-        'keterangan' => 'nullable|string',
-    ]);
+    // Menghapus Stock Opname
+    public function destroy($id)
+    {
+        $this->authorizeRoles(['manager']);
 
-    $selisih = $request->stok_fisik - $stockOpname->stok_sistem;
+        $result = $this->stockOpnameService->delete($id);
 
-    $stockOpname->update([
-        'stok_fisik' => $request->stok_fisik,
-        'selisih' => $selisih,
-        'tanggal_opname' => $request->tanggal_opname,
-        'keterangan' => $request->keterangan,
-        'status' => 'selesai',
-    ]);
-
-    $stockOpname->produk->update([
-        'stok' => $request->stok_fisik,
-    ]);
-
-    return redirect()->route('stock-opname.index')
-        ->with('success', 'Stock Opname berhasil dikonfirmasi!');
-}
-
-public function destroy($id)
-{
-    if (!in_array(auth()->user()->role, ['manager', 'server'])) {
-        abort(403, 'Kamu tidak memiliki hak akses.');
-    }
-
-    $stockOpname = StockOpname::findOrFail($id);
-
-    if ($stockOpname->status !== 'menunggu') {
         return redirect()->route('stock-opname.index')
-            ->with('error', 'Stock Opname yang sudah selesai tidak dapat dihapus.');
+            ->with(
+                $result['success'] ? 'success' : 'error',
+                $result['message']
+            );
     }
 
-    $stockOpname->delete();
-
-    return redirect()->route('stock-opname.index')
-        ->with('success', 'Data Stock Opname berhasil dihapus.');
-}
-
+    // Memeriksa hak akses
+    private function authorizeRoles(array $roles)
+    {
+        abort_unless(
+            auth()->check() && in_array(auth()->user()->role, $roles),
+            403,
+            'Anda tidak memiliki akses untuk melakukan tindakan ini.'
+        );
+    }
 }

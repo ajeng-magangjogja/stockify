@@ -19,11 +19,13 @@ class Transaksi extends Model
         'status',
     ];
 
+    // Relasi: transaksi terhubung dengan satu produk
     public function produk()
     {
         return $this->belongsTo(Produk::class);
     }
 
+    // Relasi: transaksi dibuat oleh satu pengguna
     public function user()
     {
         return $this->belongsTo(User::class);

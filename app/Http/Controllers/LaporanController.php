@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Transaksi;
 use App\Models\Produk;
+use App\Models\Transaksi;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class LaporanController extends Controller
 {
+    /**
+     * Menampilkan laporan transaksi dan stok barang.
+     */
     public function index(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'tanggal_mulai' => 'nullable|date',
             'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
         ]);
 
-        $tanggalMulai = $request->tanggal_mulai;
-        $tanggalAkhir = $request->tanggal_akhir;
+        $tanggalMulai = $validated['tanggal_mulai'] ?? null;
+        $tanggalAkhir = $validated['tanggal_akhir'] ?? null;
 
         $queryMasuk = Transaksi::where('jenis_transaksi', 'masuk')
             ->where('status', 'dikonfirmasi');
@@ -26,17 +30,10 @@ class LaporanController extends Controller
 
         $queryTransaksi = Transaksi::with(['produk', 'user']);
 
-        if ($tanggalMulai) {
-            $queryMasuk->whereDate('tanggal_transaksi', '>=', $tanggalMulai);
-            $queryKeluar->whereDate('tanggal_transaksi', '>=', $tanggalMulai);
-            $queryTransaksi->whereDate('tanggal_transaksi', '>=', $tanggalMulai);
-        }
-
-        if ($tanggalAkhir) {
-            $queryMasuk->whereDate('tanggal_transaksi', '<=', $tanggalAkhir);
-            $queryKeluar->whereDate('tanggal_transaksi', '<=', $tanggalAkhir);
-            $queryTransaksi->whereDate('tanggal_transaksi', '<=', $tanggalAkhir);
-        }
+        // Terapkan filter tanggal.
+        $this->filterTanggal($queryMasuk, $tanggalMulai, $tanggalAkhir);
+        $this->filterTanggal($queryKeluar, $tanggalMulai, $tanggalAkhir);
+        $this->filterTanggal($queryTransaksi, $tanggalMulai, $tanggalAkhir);
 
         $totalMasuk = $queryMasuk->sum('jumlah');
         $totalKeluar = $queryKeluar->sum('jumlah');
@@ -61,98 +58,95 @@ class LaporanController extends Controller
             'tanggalAkhir'
         ));
     }
+
+    /**
+     * Mengunduh laporan transaksi dalam format CSV.
+     */
     public function export(Request $request)
-{
-    $query = Transaksi::with(['produk', 'user']);
+    {
+        $validated = $request->validate([
+            'tanggal_mulai' => 'nullable|date',
+            'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
+        ]);
 
-    if ($request->tanggal_mulai) {
-        $query->whereDate(
-            'tanggal_transaksi',
-            '>=',
-            $request->tanggal_mulai
+        $query = Transaksi::with(['produk', 'user']);
+
+        $this->filterTanggal(
+            $query,
+            $validated['tanggal_mulai'] ?? null,
+            $validated['tanggal_akhir'] ?? null
         );
-    }
 
-    if ($request->tanggal_akhir) {
-        $query->whereDate(
-            'tanggal_transaksi',
-            '<=',
-            $request->tanggal_akhir
-        );
-    }
+        $transaksis = $query->latest()->get();
 
-    $transaksis = $query->latest()->get();
+        return response()->streamDownload(function () use ($transaksis) {
+            $file = fopen('php://output', 'w');
 
-    return response()->streamDownload(function () use ($transaksis) {
-        $file = fopen('php://output', 'w');
+            // BOM agar karakter UTF-8 terbaca dengan baik di Excel.
+            fwrite($file, "\xEF\xBB\xBF");
 
-        // BOM agar karakter UTF-8 terbaca dengan baik di Excel
-        fwrite($file, "\xEF\xBB\xBF");
-
-        fputcsv($file, [
-            'No',
-            'Kode Transaksi',
-            'Nama Barang',
-            'Jenis Transaksi',
-            'Jumlah',
-            'Tanggal',
-            'Pengguna',
-            'Status'
-        ], ';');
-
-        foreach ($transaksis as $index => $transaksi) {
             fputcsv($file, [
-                $index + 1,
-                $transaksi->kode_transaksi,
-                $transaksi->produk->nama_produk ?? '-',
-                $transaksi->jenis_transaksi,
-                $transaksi->jumlah,
-                $transaksi->tanggal_transaksi,
-                $transaksi->user->name ?? '-',
-                $transaksi->status
+                'No',
+                'Kode Transaksi',
+                'Nama Barang',
+                'Jenis Transaksi',
+                'Jumlah',
+                'Tanggal',
+                'Pengguna',
+                'Status',
             ], ';');
-        }
 
-        fclose($file);
+            foreach ($transaksis as $index => $transaksi) {
+                fputcsv($file, [
+                    $index + 1,
+                    $transaksi->kode_transaksi,
+                    $transaksi->produk->nama_produk ?? '-',
+                    $transaksi->jenis_transaksi,
+                    $transaksi->jumlah,
+                    $transaksi->tanggal_transaksi,
+                    $transaksi->user->name ?? '-',
+                    $transaksi->status,
+                ], ';');
+            }
 
-    }, 'laporan-stockify.csv');
-}
-
-public function exportPdf(Request $request)
-{
-    $query = Transaksi::with(['produk', 'user']);
-
-    $queryMasuk = Transaksi::where('jenis_transaksi', 'masuk')
-        ->where('status', 'dikonfirmasi');
-
-    $queryKeluar = Transaksi::where('jenis_transaksi', 'keluar')
-        ->where('status', 'dikonfirmasi');
-
-    if ($request->tanggal_mulai) {
-        $query->whereDate('tanggal_transaksi', '>=', $request->tanggal_mulai);
-        $queryMasuk->whereDate('tanggal_transaksi', '>=', $request->tanggal_mulai);
-        $queryKeluar->whereDate('tanggal_transaksi', '>=', $request->tanggal_mulai);
+            fclose($file);
+        }, 'laporan-stockify.csv');
     }
 
-    if ($request->tanggal_akhir) {
-        $query->whereDate('tanggal_transaksi', '<=', $request->tanggal_akhir);
-        $queryMasuk->whereDate('tanggal_transaksi', '<=', $request->tanggal_akhir);
-        $queryKeluar->whereDate('tanggal_transaksi', '<=', $request->tanggal_akhir);
-    }
+    /**
+     * Mengunduh laporan transaksi dalam format PDF.
+     */
+    public function exportPdf(Request $request)
+    {
+        $validated = $request->validate([
+            'tanggal_mulai' => 'nullable|date',
+            'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
+        ]);
 
-    $transaksis = $query->latest()->get();
+        $tanggalMulai = $validated['tanggal_mulai'] ?? null;
+        $tanggalAkhir = $validated['tanggal_akhir'] ?? null;
 
-    $totalMasuk = $queryMasuk->sum('jumlah');
-    $totalKeluar = $queryKeluar->sum('jumlah');
-    $jumlahTransaksi = $transaksis->count();
+        $query = Transaksi::with(['produk', 'user']);
 
-    $tanggalMulai = $request->tanggal_mulai;
-    $tanggalAkhir = $request->tanggal_akhir;
-    $tanggalCetak = now()->format('d/m/Y');
+        $queryMasuk = Transaksi::where('jenis_transaksi', 'masuk')
+            ->where('status', 'dikonfirmasi');
 
-    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView(
-        'laporan.pdf',
-        compact(
+        $queryKeluar = Transaksi::where('jenis_transaksi', 'keluar')
+            ->where('status', 'dikonfirmasi');
+
+        $this->filterTanggal($query, $tanggalMulai, $tanggalAkhir);
+        $this->filterTanggal($queryMasuk, $tanggalMulai, $tanggalAkhir);
+        $this->filterTanggal($queryKeluar, $tanggalMulai, $tanggalAkhir);
+
+        $transaksis = $query->latest()->get();
+
+        $totalMasuk = $queryMasuk->sum('jumlah');
+        $totalKeluar = $queryKeluar->sum('jumlah');
+        $jumlahTransaksi = $transaksis->count();
+
+        $tanggalCetak = now()->format('d/m/Y');
+
+        $pdf = Pdf::loadView('laporan.pdf', compact(
             'transaksis',
             'totalMasuk',
             'totalKeluar',
@@ -160,11 +154,26 @@ public function exportPdf(Request $request)
             'tanggalMulai',
             'tanggalAkhir',
             'tanggalCetak'
-        )
-    );
+        ));
 
-    $pdf->setPaper('a4', 'landscape');
+        $pdf->setPaper('a4', 'landscape');
 
-    return $pdf->download('laporan-stockify.pdf');
-}
+        return $pdf->download('laporan-stockify.pdf');
+    }
+
+    /**
+     * Menerapkan filter tanggal pada query transaksi.
+     */
+    private function filterTanggal($query, $tanggalMulai, $tanggalAkhir)
+    {
+        if ($tanggalMulai) {
+            $query->whereDate('tanggal_transaksi', '>=', $tanggalMulai);
+        }
+
+        if ($tanggalAkhir) {
+            $query->whereDate('tanggal_transaksi', '<=', $tanggalAkhir);
+        }
+
+        return $query;
+    }
 }

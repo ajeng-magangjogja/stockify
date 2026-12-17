@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Menambahkan detail produk
     public function up(): void
     {
         Schema::table('produks', function (Blueprint $table) {
@@ -15,10 +16,15 @@ return new class extends Migration
         });
     }
 
+    // Menghapus detail produk
     public function down(): void
     {
         Schema::table('produks', function (Blueprint $table) {
-            $table->dropColumn(['ukuran', 'warna', 'berat']);
+            $table->dropColumn([
+                'ukuran',
+                'warna',
+                'berat',
+            ]);
         });
     }
 };

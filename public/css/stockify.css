@@ -1,192 +1,163 @@
+@import "tailwindcss";
+
+@import "flowbite/src/themes/default";
+
+@plugin "flowbite/plugin";
+
+@source "../../node_modules/flowbite";
+
 /* =================================
    STANDAR TAMPILAN STOCKIFY
 ================================= */
 
-:root {
-    --pink-bg: #fff5f8;
-    --pink-primary: #BD6688;
-    --pink-dark: #a95778;
-    --pink-sidebar: #D98EAA;
-    --pink-sidebar-end: #C97898;
-    --text-main: #765464;
-    --text-muted: #a68b98;
-    --border-soft: #f2e2e9;
+@theme {
+    --color-pink-bg: #fff5f8;
+    --color-pink-primary: #BD6688;
+    --color-pink-dark: #a95778;
+    --color-pink-sidebar: #D98EAA;
+    --color-pink-sidebar-end: #C97898;
+    --color-text-main: #765464;
+    --color-text-muted: #a68b98;
+    --color-border-soft: #f2e2e9;
 }
 
 /* DASAR HALAMAN */
-* {
-    box-sizing: border-box;
+@layer base {
+    * {
+        @apply box-border;
+    }
+
+    body {
+        @apply bg-[#fff5f8] text-[#765464] font-sans text-xs;
+        font-family: Arial, sans-serif;
+    }
+
+    h1 {
+        @apply text-[21px] text-[#a95778] mb-[7px];
+    }
+
+    h2 {
+        @apply text-base;
+    }
+
+    h3 {
+        @apply text-sm;
+    }
+
+    p,
+    label,
+    input,
+    select,
+    textarea,
+    button {
+        @apply text-xs;
+    }
+
+    label {
+        @apply block font-bold mb-2;
+    }
+
+    input,
+    select,
+    textarea {
+        @apply p-[11px] border border-[#ead3dd] rounded-lg;
+        font-family: Arial, sans-serif;
+    }
+
+    table {
+        @apply w-full border-collapse;
+    }
+
+    table th {
+        @apply bg-[#fff0f5] text-[#a95778] text-[11px] p-[13px];
+    }
+
+    table td {
+        @apply text-[#765464] text-[11px] p-[13px] border-b border-[#f2e2e9];
+    }
+
+    button {
+        font-family: Arial, sans-serif;
+    }
 }
 
-body {
-    background: var(--pink-bg);
-    color: var(--text-main);
-    font-family: Arial, sans-serif;
-    font-size: 13px;
+/* KOMPONEN STOCKIFY */
+@layer components {
+
+    /* SIDEBAR */
+    .sidebar {
+        @apply fixed left-0 top-0 z-[1000]
+        flex flex-col
+        w-[255px] h-screen
+        px-5 py-5
+        text-white
+        bg-gradient-to-b from-[#D98EAA] to-[#C97898]
+        shadow-[3px_0_15px_rgba(180,100,130,0.12)];
+    }
+
+    .logo {
+        @apply text-center text-[25px] font-bold
+        tracking-[2px] mb-5;
+    }
+
+    .logo span {
+        @apply text-[30px];
+    }
+
+    .menu-title {
+        @apply text-[11px] font-bold
+        tracking-[1.8px]
+        mt-2 mb-[7px];
+    }
+
+    .sidebar a {
+        @apply flex items-center gap-3
+        px-3 py-[9px] mb-1
+        text-white no-underline
+        rounded-[11px] text-[13px]
+        transition-all duration-200;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+        @apply bg-white text-[#BD6688]
+        translate-x-[3px];
+    }
+
+    /* AREA KONTEN */
+    .main,
+    .content {
+        @apply ml-[255px] px-[35px] py-[30px];
+    }
+
+    /* SUBJUDUL */
+    .subtitle,
+    .header p {
+        @apply text-[#a68b98] text-[13px];
+    }
+
+    /* KARTU */
+    .content-card,
+    .form-card,
+    .form-box {
+        @apply bg-white p-[25px]
+        rounded-[15px]
+        shadow-[0_4px_15px_rgba(180,100,130,0.07)];
+    }
+
+    /* TOMBOL */
+    .btn-add,
+    .btn-save,
+    .save-button {
+        font-family: Arial, sans-serif;
+        @apply text-xs;
+    }
 }
 
-
-/* SIDEBAR */
-.sidebar {
-    width: 255px;
-    height: 100vh;
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 1000;
-    padding: 20px 20px;
-    background: linear-gradient(180deg, #D98EAA, #C97898);
-    color: white;
-    box-shadow: 3px 0 15px rgba(180, 100, 130, 0.12);
-    display: flex;
-    flex-direction: column;
-}
-
-.logo {
-    text-align: center;
-    font-size: 25px;
-    font-weight: bold;
-    letter-spacing: 2px;
-    margin-bottom: 20px;
-}
-
-.logo span {
-    font-size: 30px;
-}
-
-.menu-title {
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 1.8px;
-    margin: 8px 0 7px;
-}
-
-.sidebar a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 9px 12px;
-    margin-bottom: 4px;
-    color: white;
-    text-decoration: none;
-    border-radius: 11px;
-    font-size: 13px;
-    transition: 0.2s;
-}
-
-.sidebar a:hover,
-.sidebar a.active {
-    background: white;
-    color: #BD6688;
-    transform: translateX(3px);
-}
-
-/* AREA KONTEN */
-.main,
-.content {
-    margin-left: 255px;
-    padding: 30px 35px;
-}
-
-/* JUDUL HALAMAN */
-h1 {
-    color: var(--pink-dark);
-    font-size: 27px;
-    margin-bottom: 7px;
-}
-
-.subtitle,
-.header p {
-    color: var(--text-muted);
-    font-size: 13px;
-}
-
-/* KARTU */
-.content-card,
-.form-card,
-.form-box {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    box-shadow: 0 4px 15px rgba(180, 100, 130, 0.07);
-}
-
-/* TABEL */
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th {
-    background: #fff0f5;
-    color: var(--pink-dark);
-    font-size: 12px;
-    padding: 13px 12px;
-}
-
-td {
-    color: var(--text-main);
-    font-size: 12px;
-    padding: 13px 12px;
-    border-bottom: 1px solid var(--border-soft);
-}
-
-/* FORM */
-label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 8px;
-}
-
-input,
-select,
-textarea {
-    font-family: Arial, sans-serif;
-    font-size: 13px;
-    padding: 11px;
-    border: 1px solid #ead3dd;
-    border-radius: 8px;
-}
-
-/* TOMBOL */
-button,
-.btn-add,
-.btn-save,
-.save-button {
-    font-family: Arial, sans-serif;
-    font-size: 13px;
-}
-
+/* RESPONSIVE */
 @media (max-width: 768px) {
     .main,
     .content {
-        margin-left: 200px;
-        padding: 20px;
+        @apply ml-[200px] p-5;
     }
-}
-/* PENGATURAN UKURAN FONT */
-body {
-    font-size: 12px;
-}
-
-h1 {
-    font-size: 21px;
-}
-
-h2 {
-    font-size: 16px;
-}
-
-h3 {
-    font-size: 14px;
-}
-
-p, label, input, select, textarea, button {
-    font-size: 12px;
-}
-
-table th,
-table td {
-    font-size: 11px;
 }

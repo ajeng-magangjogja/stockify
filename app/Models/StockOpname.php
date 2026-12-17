@@ -20,11 +20,13 @@ class StockOpname extends Model
         'status',
     ];
 
+    // Relasi: stock opname terhubung dengan satu produk
     public function produk()
     {
         return $this->belongsTo(Produk::class);
     }
 
+    // Relasi: stock opname dibuat oleh satu pengguna
     public function user()
     {
         return $this->belongsTo(User::class);
