@@ -14,9 +14,9 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\StockOpnameController;
-use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AccountSwitchController;
+use App\Http\Controllers\AtributProdukController;
 
 
 // ======================================
@@ -43,24 +43,29 @@ Route::get('/register', [AuthController::class, 'showRegister'])
 Route::post('/register', [AuthController::class, 'register']);
 
 
+
 // ======================================
 // RESET PASSWORD KHUSUS LOKAL
 // ======================================
 
-Route::middleware('guest')->group(function () {
+Route::get('/forgot-password', function () {
+    abort_unless(app()->environment('local'), 404);
 
-    // Membuka halaman reset password
-    Route::get('/forgot-password', function () {
-        abort_unless(app()->environment('local'), 404);
+    return view('auth.reset-password');
+})->name('password.request');
 
-        return view('auth.reset-password');
-    })->name('password.request');
+Route::post('/reset-password', function (Request $request) {
 
-    // Menyimpan password baru
-    Route::post('/reset-password', function (Request $request) {
+    abort_unless(app()->environment('local'), 404);
 
-        abort_unless(app()->environment('local'), 404);
+    if (auth()->check()) {
+        $validated = $request->validate([
+            'password' => 'required|min:8|confirmed',
+        ]);
 
+        $user = auth()->user();
+
+    } else {
         $validated = $request->validate([
             'email' => 'required|email|exists:users,email',
             'password' => 'required|min:8|confirmed',
@@ -68,17 +73,16 @@ Route::middleware('guest')->group(function () {
 
         $user = \App\Models\User::where('email', $validated['email'])
             ->firstOrFail();
+    }
 
-        $user->update([
-            'password' => Hash::make($validated['password']),
-        ]);
+    $user->update([
+        'password' => Hash::make($validated['password']),
+    ]);
 
-        return redirect()->route('login')
-            ->with('status', 'Password berhasil diperbarui. Silakan login.');
+    return redirect()->route('login')
+        ->with('status', 'Password berhasil diperbarui. Silakan login.');
 
-    })->name('password.update');
-
-});
+})->name('password.update');
 
 
 // ======================================
@@ -272,13 +276,22 @@ Route::middleware('auth')->group(function () {
 });
 
 
+
 // ======================================
-// MANAJEMEN PENGGUNA
+// MANAJEMEN PENGGUNA DAN ATRIBUT PRODUK
 // ======================================
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
+    // Manajemen pengguna
     Route::resource('users', UserController::class)
+        ->except(['show']);
+
+    Route::get('/user', [UserController::class, 'index'])
+        ->name('user.index');
+
+    // Manajemen atribut produk
+    Route::resource('atribut-produk', AtributProdukController::class)
         ->except(['show']);
 
 });
@@ -292,17 +305,3 @@ Route::post('/switch-account/{user}', [AccountSwitchController::class, 'switch']
     ->middleware('auth')
     ->name('account.switch');
 
-
-// ======================================
-// PROFIL
-// ======================================
-
-Route::middleware(['auth', 'role:admin'])->group(function () {
-
-    Route::get('/profil', [ProfilController::class, 'index'])
-        ->name('profil.index');
-
-    Route::put('/profil', [ProfilController::class, 'update'])
-        ->name('profil.update');
-
-});

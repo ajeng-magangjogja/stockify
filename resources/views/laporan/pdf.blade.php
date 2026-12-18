@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+S<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -7,27 +7,31 @@
     <style>
         body {
             font-family: sans-serif;
-            color: #5c4350;
+            color: #5F493D;
             font-size: 11px;
         }
 
         .header {
             text-align: center;
-            border-bottom: 3px solid #BD6688;
+            border-bottom: 3px solid #8B6B56;
             padding-bottom: 15px;
             margin-bottom: 20px;
         }
 
         .logo {
-            color: #BD6688;
+            color: #765746;
             font-size: 25px;
             font-weight: bold;
             letter-spacing: 2px;
         }
 
         .header p {
-            color: #927987;
+            color: #A18B7D;
             margin: 5px 0;
+        }
+
+        .header h2 {
+            color: #765746;
         }
 
         .periode {
@@ -43,27 +47,27 @@
         }
 
         .summary td {
-            background: #fff0f5;
-            border: 1px solid #f0d3df;
+            background: #FAF5EF;
+            border: 1px solid #E8D5C4;
             padding: 15px;
             text-align: center;
             width: 33.33%;
         }
 
         .summary-label {
-            color: #927987;
+            color: #A18B7D;
             font-size: 11px;
         }
 
         .summary-number {
-            color: #BD6688;
+            color: #765746;
             font-size: 22px;
             font-weight: bold;
             margin-top: 8px;
         }
 
         h3 {
-            color: #BD6688;
+            color: #765746;
             margin-bottom: 10px;
         }
 
@@ -73,15 +77,15 @@
         }
 
         .data th {
-            background: #fce6ee;
-            color: #9d5472;
+            background: #F3E9DF;
+            color: #765746;
             padding: 10px 7px;
-            border: 1px solid #edc5d4;
+            border: 1px solid #E8D5C4;
         }
 
         .data td {
             padding: 9px 7px;
-            border: 1px solid #edc5d4;
+            border: 1px solid #E8D5C4;
         }
 
         .center {
@@ -91,7 +95,7 @@
         .footer {
             margin-top: 30px;
             text-align: right;
-            color: #927987;
+            color: #A18B7D;
             font-size: 10px;
         }
     </style>

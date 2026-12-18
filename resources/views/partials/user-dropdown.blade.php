@@ -3,9 +3,9 @@
         data-dropdown-toggle="userDropdown"
         data-dropdown-placement="bottom-end"
         type="button"
-        class="inline-flex items-center gap-2 rounded-xl border border-[#f2dce5] bg-white px-4 py-3 text-sm font-semibold text-[#a95778] shadow-sm transition hover:bg-[#fff0f5] focus:outline-none focus:ring-4 focus:ring-[#f5dce6]">
+        class="inline-flex items-center gap-2 rounded-xl border border-[#E8D5C4] bg-white px-4 py-3 text-sm font-semibold text-[#765746] shadow-sm transition hover:bg-[#FAF5EF] focus:outline-none focus:ring-4 focus:ring-[#E8D5C4]">
 
-        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#fce4ec]">👤</span>
+        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#F3E9DF]">👤</span>
         <span>{{ ucfirst(auth()->user()->role) }}</span>
 
         <svg class="h-3 w-3" aria-hidden="true"
@@ -18,13 +18,13 @@
     </button>
 
     <div id="userDropdown"
-        class="z-50 hidden w-72 divide-y divide-[#f5e5eb] rounded-xl border border-[#f2dce5] bg-white shadow-xl">
+        class="z-50 hidden w-72 divide-y divide-[#EDE2D8] rounded-xl border border-[#E8D5C4] bg-white shadow-xl">
 
         <div class="px-4 py-3">
-            <p class="text-sm font-semibold text-[#a95778]">
+            <p class="text-sm font-semibold text-[#765746]">
                 Daftar Akun Pengguna
             </p>
-            <p class="mt-1 truncate text-xs text-[#a68b98]">
+            <p class="mt-1 truncate text-xs text-[#A18B7D]">
                 {{ auth()->user()->name }}
             </p>
         </div>
@@ -35,8 +35,8 @@
 
         <div class="max-h-80 overflow-y-auto p-2">
             @foreach (['admin' => 'Admin', 'manager' => 'Manager', 'staff' => 'Staff'] as $role => $label)
-                <div class="border-b border-[#f7eaf0] px-2 py-2 last:border-0">
-                    <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#b18b9d]">
+                <div class="border-b border-[#EDE2D8] px-2 py-2 last:border-0">
+                    <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#A18B7D]">
                         {{ $label }}
                     </p>
 
@@ -50,8 +50,8 @@
                                 @if ($account->id === auth()->id()) disabled @endif
                                 class="mb-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition
                                 {{ $account->id === auth()->id()
-                                    ? 'bg-[#fce4ec] font-semibold text-[#a95778]'
-                                    : 'text-[#765464] hover:bg-[#fff3f7]' }}">
+                                    ? 'bg-[#F3E9DF] font-semibold text-[#765746]'
+                                    : 'text-[#5F493D] hover:bg-[#FAF5EF]' }}">
 
                                 <span>{{ $account->name }}</span>
 
@@ -61,7 +61,7 @@
                             </button>
                         </form>
                     @empty
-                        <p class="px-3 py-1 text-xs text-[#b49aa6]">
+                        <p class="px-3 py-1 text-xs text-[#A18B7D]">
                             Belum ada akun.
                         </p>
                     @endforelse
@@ -72,7 +72,7 @@
         @if (auth()->user()->role === 'admin')
             <div class="p-3">
                 <a href="{{ route('users.index') }}"
-                    class="block rounded-lg bg-[#bd6688] px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#a95778]">
+                    class="block rounded-lg bg-[#8B6B56] px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#765746]">
                     Edit Manajemen Pengguna
                 </a>
             </div>

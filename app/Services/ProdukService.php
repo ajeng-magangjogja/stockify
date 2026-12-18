@@ -6,7 +6,6 @@ use App\Models\Produk;
 use App\Repositories\ProdukRepository;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class ProdukService
 {
@@ -27,10 +26,12 @@ class ProdukService
         return $this->produkRepository->getAllCategories();
     }
 
+    // Menyimpan barang baru
     public function create(array $data)
     {
         $validated = Validator::make($data, [
             'nama_produk' => 'required|string|max:255',
+            'foto' => 'nullable|string|max:255',
             'kode_produk' => 'required|string|max:255|unique:produks,kode_produk',
             'kategori_id' => 'required|exists:kategoris,id',
             'stok' => 'required|integer|min:0',
@@ -47,10 +48,12 @@ class ProdukService
         return $this->produkRepository->create($validated);
     }
 
+    // Memperbarui barang
     public function update(Produk $produk, array $data)
     {
         $validated = Validator::make($data, [
             'nama_produk' => 'required|string|max:255',
+            'foto' => 'nullable|string|max:255',
             'kode_produk' => [
                 'required',
                 'string',
@@ -70,6 +73,7 @@ class ProdukService
         return $this->produkRepository->update($produk, $validated);
     }
 
+    // Menonaktifkan barang
     public function deactivate(Produk $produk)
     {
         return $this->produkRepository->deactivate($produk);
