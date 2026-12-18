@@ -24,12 +24,12 @@ class UserController extends Controller
         });
     }
 
-    // Menampilkan daftar pengguna
-    public function index()
+    // Menampilkan halaman User / Manajemen Pengguna
+   public function index()
     {
-        $users = $this->userService->getAll();
+    $users = $this->userService->getAll();
 
-        return view('users.index', compact('users'));
+    return view('users.index', compact('users'));
     }
 
     // Form tambah pengguna

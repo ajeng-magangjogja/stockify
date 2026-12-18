@@ -11,6 +11,7 @@ class Produk extends Model
     protected $fillable = [
         'nama_produk',
         'kode_produk',
+        'foto',
         'kategori_id',
         'stok',
         'stok_minimum',

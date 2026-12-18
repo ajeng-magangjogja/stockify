@@ -25,11 +25,11 @@
             align-items: center;
             gap: 12px;
             padding: 16px;
-            background: #fff;
-            border-left: 5px solid #BD6688;
+            background: #FFFFFF;
+            border-left: 5px solid #B78B72;
             border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(189,102,136,.2);
-            color: #765464;
+            box-shadow: 0 5px 20px rgba(118, 87, 70, 0.15);
+            color: #5F493D;
         }
 
         #aksesAlert .alert-icon {
@@ -37,21 +37,26 @@
         }
 
         #aksesAlert strong {
-            color: #BD6688;
+            color: #765746;
         }
 
         #aksesAlert p {
             font-size: 13px;
             margin: 5px 0 0;
+            color: #8B6B56;
         }
 
         #aksesAlert button {
             margin-left: auto;
             border: none;
             background: none;
-            color: #BD6688;
+            color: #8B6B56;
             font-size: 24px;
             cursor: pointer;
+        }
+
+        #aksesAlert button:hover {
+            color: #765746;
         }
     </style>
 @endif

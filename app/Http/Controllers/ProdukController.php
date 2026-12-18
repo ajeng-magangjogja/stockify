@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Produk;
 use App\Services\ProdukService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProdukController extends Controller
 {
@@ -15,9 +16,7 @@ class ProdukController extends Controller
         $this->produkService = $produkService;
     }
 
-    /**
-     * Menampilkan daftar barang.
-     */
+    // Menampilkan daftar barang
     public function index()
     {
         $produks = $this->produkService->getAllActive();
@@ -25,9 +24,7 @@ class ProdukController extends Controller
         return view('produk.index', compact('produks'));
     }
 
-    /**
-     * Menampilkan form tambah barang.
-     */
+    // Menampilkan form tambah barang
     public function create()
     {
         $this->authorizeManager();
@@ -37,22 +34,32 @@ class ProdukController extends Controller
         return view('produk.create', compact('kategoris'));
     }
 
-    /**
-     * Menyimpan barang baru.
-     */
+    // Menyimpan barang baru
+    
+
     public function store(Request $request)
     {
-        $this->authorizeManager();
+    $this->authorizeManager();
 
-        $this->produkService->create($request->all());
+    $request->validate([
+        'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+    ]);
 
-        return redirect()->route('produk.index')
-            ->with('success', 'Barang berhasil ditambahkan.');
+    $data = $request->except('foto');
+
+    if ($request->hasFile('foto')) {
+        $data['foto'] = $request->file('foto')
+            ->store('produk', 'public');
     }
 
-    /**
-     * Menampilkan form edit barang.
-     */
+    $this->produkService->create($data);
+
+    return redirect()->route('produk.index')
+        ->with('success', 'Barang berhasil ditambahkan.');
+    }
+
+
+    // Menampilkan form edit barang
     public function edit(Produk $produk)
     {
         $this->authorizeManager();
@@ -64,24 +71,41 @@ class ProdukController extends Controller
         return view('produk.edit', compact('produk', 'kategoris'));
     }
 
-    /**
-     * Memperbarui data barang.
-     */
+    // Memperbarui data barang
     public function update(Request $request, Produk $produk)
     {
         $this->authorizeManager();
 
-        abort_unless($produk->aktif, 404);
+        $request->validate([
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp',
+        ]);
 
-        $this->produkService->update($produk, $request->all());
+        $data = $request->all();
 
-        return redirect()->route('produk.index')
+        if ($request->hasFile('foto')) {
+
+            // Hapus foto lama jika ada
+            if ($produk->foto) {
+                Storage::disk('public')->delete($produk->foto);
+            }
+
+            // Simpan foto baru
+            $data['foto'] = $request->file('foto')
+                ->store('produk', 'public');
+
+        } else {
+            // Pertahankan foto lama
+            $data['foto'] = $produk->foto;
+        }
+
+        $this->produkService->update($produk, $data);
+
+        return redirect()
+            ->route('produk.index')
             ->with('success', 'Barang berhasil diperbarui.');
     }
 
-    /**
-     * Menonaktifkan barang tanpa menghapus riwayat.
-     */
+    // Menonaktifkan barang tanpa menghapus riwayat
     public function destroy(Produk $produk)
     {
         $this->authorizeManager();
@@ -90,13 +114,15 @@ class ProdukController extends Controller
 
         $this->produkService->deactivate($produk);
 
-        return redirect()->route('produk.index')
-            ->with('success', 'Barang berhasil dinonaktifkan. Riwayat transaksi dan stock opname tetap tersimpan.');
+        return redirect()
+            ->route('produk.index')
+            ->with(
+                'success',
+                'Barang berhasil dinonaktifkan. Riwayat transaksi dan stock opname tetap tersimpan.'
+            );
     }
 
-    /**
-     * Memastikan hanya Manager yang dapat mengelola barang.
-     */
+    // Memastikan hanya Manager yang dapat mengelola barang
     private function authorizeManager()
     {
         abort_unless(

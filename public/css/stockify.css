@@ -8,17 +8,19 @@
 
 /* =================================
    STANDAR TAMPILAN STOCKIFY
+   TEMA CREAM & MOCHA
 ================================= */
 
 @theme {
-    --color-pink-bg: #fff5f8;
-    --color-pink-primary: #BD6688;
-    --color-pink-dark: #a95778;
-    --color-pink-sidebar: #D98EAA;
-    --color-pink-sidebar-end: #C97898;
-    --color-text-main: #765464;
-    --color-text-muted: #a68b98;
-    --color-border-soft: #f2e2e9;
+    --color-cream-bg: #FAF5EF;
+    --color-cream-card: #FFFFFF;
+    --color-latte: #E8D5C4;
+    --color-mocha: #B78B72;
+    --color-mocha-dark: #765746;
+    --color-mocha-sidebar: #8B6B56;
+    --color-text-main: #5F493D;
+    --color-text-muted: #A18B7D;
+    --color-border-soft: #EDE2D8;
 }
 
 /* DASAR HALAMAN */
@@ -28,12 +30,12 @@
     }
 
     body {
-        @apply bg-[#fff5f8] text-[#765464] font-sans text-xs;
+        @apply bg-[#FAF5EF] text-[#5F493D] font-sans text-xs;
         font-family: Arial, sans-serif;
     }
 
     h1 {
-        @apply text-[21px] text-[#a95778] mb-[7px];
+        @apply text-[21px] text-[#765746] mb-[7px];
     }
 
     h2 {
@@ -60,8 +62,18 @@
     input,
     select,
     textarea {
-        @apply p-[11px] border border-[#ead3dd] rounded-lg;
+        @apply p-[11px] border border-[#EDE2D8] rounded-lg;
         font-family: Arial, sans-serif;
+        background-color: #FFFFFF;
+        color: #5F493D;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        outline: none;
+        border-color: #B78B72;
+        box-shadow: 0 0 0 2px rgba(183, 139, 114, 0.15);
     }
 
     table {
@@ -69,11 +81,11 @@
     }
 
     table th {
-        @apply bg-[#fff0f5] text-[#a95778] text-[11px] p-[13px];
+        @apply bg-[#F3E9DF] text-[#765746] text-[11px] p-[13px];
     }
 
     table td {
-        @apply text-[#765464] text-[11px] p-[13px] border-b border-[#f2e2e9];
+        @apply text-[#5F493D] text-[11px] p-[13px] border-b border-[#EDE2D8];
     }
 
     button {
@@ -91,8 +103,8 @@
         w-[255px] h-screen
         px-5 py-5
         text-white
-        bg-gradient-to-b from-[#D98EAA] to-[#C97898]
-        shadow-[3px_0_15px_rgba(180,100,130,0.12)];
+        bg-gradient-to-b from-[#8B6B56] to-[#765746]
+        shadow-[3px_0_15px_rgba(90,65,45,0.12)];
     }
 
     .logo {
@@ -120,7 +132,7 @@
 
     .sidebar a:hover,
     .sidebar a.active {
-        @apply bg-white text-[#BD6688]
+        @apply bg-white text-[#765746]
         translate-x-[3px];
     }
 
@@ -133,7 +145,7 @@
     /* SUBJUDUL */
     .subtitle,
     .header p {
-        @apply text-[#a68b98] text-[13px];
+        @apply text-[#A18B7D] text-[13px];
     }
 
     /* KARTU */
@@ -142,7 +154,7 @@
     .form-box {
         @apply bg-white p-[25px]
         rounded-[15px]
-        shadow-[0_4px_15px_rgba(180,100,130,0.07)];
+        shadow-[0_4px_15px_rgba(90,65,45,0.07)];
     }
 
     /* TOMBOL */
@@ -151,6 +163,14 @@
     .save-button {
         font-family: Arial, sans-serif;
         @apply text-xs;
+        background-color: #8B6B56;
+        color: white;
+    }
+
+    .btn-add:hover,
+    .btn-save:hover,
+    .save-button:hover {
+        background-color: #765746;
     }
 }
 

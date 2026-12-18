@@ -7,7 +7,7 @@
     <title>Tambah Stock Opname | STOCKIFY</title>
 </head>
 
-<body class="min-h-screen bg-[#fff5f8] font-sans text-[#765464]">
+<body class="min-h-screen bg-[#FAF5EF] font-sans text-[#5F493D]">
 
     @include('partials.akses-alert')
     @include('partials.sidebar')
@@ -15,26 +15,28 @@
     <main class="min-h-screen w-full px-5 py-7 md:ml-[255px] md:w-[calc(100%-255px)] md:px-10 lg:px-12 xl:px-16">
 
         {{-- Header --}}
-        <div class="mb-7 ml-50 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-                <h1 class="text-xl font-semibold text-[#bd6688]">
+                <h1 class="text-xl font-semibold text-[#765746]">
                     Tambah Stock Opname
                 </h1>
-                <p class="mt-1 text-sm text-[#a68b98]">
+                <p class="mt-1 text-sm text-[#A18B7D]">
                     Masukkan hasil pengecekan fisik barang di gudang.
                 </p>
             </div>
+
+            @include('partials.user-dropdown')
         </div>
 
         {{-- Form Stock Opname --}}
         <div class="mx-auto w-full max-w-3xl">
-            <div class="rounded-2xl border border-[#f3dce5] bg-white p-5 shadow-sm sm:p-7">
+            <div class="rounded-2xl border border-[#EDE2D8] bg-white p-5 shadow-sm sm:p-7">
 
-                <div class="mb-6 border-b border-[#f5e5eb] pb-4">
-                    <h2 class="text-lg font-semibold text-[#bd6688]">
+                <div class="mb-6 border-b border-[#EDE2D8] pb-4">
+                    <h2 class="text-lg font-semibold text-[#765746]">
                         Formulir Stock Opname
                     </h2>
-                    <p class="mt-1 text-sm text-[#a68b98]">
+                    <p class="mt-1 text-sm text-[#A18B7D]">
                         Lengkapi informasi pemeriksaan stok barang berikut.
                     </p>
                 </div>
@@ -56,12 +58,12 @@
 
                     {{-- Nama Barang --}}
                     <div>
-                        <label for="produk_id" class="mb-2 block text-sm font-medium text-[#765464]">
+                        <label for="produk_id" class="mb-2 block text-sm font-medium text-[#5F493D]">
                             Nama Barang
                         </label>
 
                         <select name="produk_id" id="produk_id" required
-                            class="block w-full rounded-xl border border-[#efd3df] bg-[#fffafd] p-3 text-sm text-[#57434c] focus:border-[#bd6688] focus:ring-[#bd6688]">
+                            class="block w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] p-3 text-sm text-[#5F493D] focus:border-[#B78B72] focus:ring-[#B78B72]">
                             <option value="">-- Pilih Barang --</option>
 
                             @foreach ($produks as $produk)
@@ -79,14 +81,14 @@
 
                     {{-- Stok Fisik --}}
                     <div>
-                        <label for="stok_fisik" class="mb-2 block text-sm font-medium text-[#765464]">
+                        <label for="stok_fisik" class="mb-2 block text-sm font-medium text-[#5F493D]">
                             Stok Fisik di Gudang
                         </label>
 
                         <input type="number" name="stok_fisik" id="stok_fisik"
                             min="0" value="{{ old('stok_fisik') }}" required
                             placeholder="Masukkan jumlah stok fisik"
-                            class="block w-full rounded-xl border border-[#efd3df] bg-[#fffafd] p-3 text-sm text-[#57434c] placeholder-[#c3aab5] focus:border-[#bd6688] focus:ring-[#bd6688]">
+                            class="block w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] p-3 text-sm text-[#5F493D] placeholder-[#A18B7D] focus:border-[#B78B72] focus:ring-[#B78B72]">
 
                         @error('stok_fisik')
                             <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -95,13 +97,13 @@
 
                     {{-- Tanggal --}}
                     <div>
-                        <label for="tanggal_opname" class="mb-2 block text-sm font-medium text-[#765464]">
+                        <label for="tanggal_opname" class="mb-2 block text-sm font-medium text-[#5F493D]">
                             Tanggal Pengecekan
                         </label>
 
                         <input type="date" name="tanggal_opname" id="tanggal_opname"
                             value="{{ old('tanggal_opname', date('Y-m-d')) }}" required
-                            class="block w-full rounded-xl border border-[#efd3df] bg-[#fffafd] p-3 text-sm text-[#57434c] focus:border-[#bd6688] focus:ring-[#bd6688]">
+                            class="block w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] p-3 text-sm text-[#5F493D] focus:border-[#B78B72] focus:ring-[#B78B72]">
 
                         @error('tanggal_opname')
                             <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -110,13 +112,13 @@
 
                     {{-- Keterangan --}}
                     <div>
-                        <label for="keterangan" class="mb-2 block text-sm font-medium text-[#765464]">
+                        <label for="keterangan" class="mb-2 block text-sm font-medium text-[#5F493D]">
                             Keterangan
                         </label>
 
                         <textarea name="keterangan" id="keterangan" rows="3"
                             placeholder="Tuliskan keterangan jika ada..."
-                            class="block w-full rounded-xl border border-[#efd3df] bg-[#fffafd] p-3 text-sm text-[#57434c] placeholder-[#c3aab5] focus:border-[#bd6688] focus:ring-[#bd6688]">{{ old('keterangan') }}</textarea>
+                            class="block w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] p-3 text-sm text-[#5F493D] placeholder-[#A18B7D] focus:border-[#B78B72] focus:ring-[#B78B72]">{{ old('keterangan') }}</textarea>
 
                         @error('keterangan')
                             <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -124,15 +126,15 @@
                     </div>
 
                     {{-- Tombol --}}
-                    <div class="flex flex-col gap-3 border-t border-[#f5e5eb] pt-5 sm:flex-row sm:justify-end">
+                    <div class="flex flex-col gap-3 border-t border-[#EDE2D8] pt-5 sm:flex-row sm:justify-end">
 
                         <a href="{{ route('stock-opname.index') }}"
-                            class="rounded-xl border border-[#efd3df] px-5 py-3 text-center text-sm font-medium text-[#9b7888] transition hover:bg-[#fff5f8]">
+                            class="rounded-xl border border-[#E8D5C4] px-5 py-3 text-center text-sm font-medium text-[#765F50] transition hover:bg-[#FAF5EF]">
                             Batal
                         </a>
 
                         <button type="submit"
-                            class="rounded-xl bg-[#bd6688] px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#a95376] focus:outline-none focus:ring-4 focus:ring-[#f3d5e1]">
+                            class="rounded-xl bg-[#8B6B56] px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#765746] focus:outline-none focus:ring-4 focus:ring-[#E8D5C4]">
                             Simpan Data
                         </button>
 
