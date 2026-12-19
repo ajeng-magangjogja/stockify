@@ -17,6 +17,7 @@ use App\Http\Controllers\StockOpnameController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AccountSwitchController;
 use App\Http\Controllers\AtributProdukController;
+use App\Http\Controllers\AuditLogController;
 
 
 // ======================================
@@ -135,19 +136,31 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
 
-// ======================================
-// DATA BARANG
-// ======================================
 
-// Tambah, simpan, edit, update, hapus: Manager
-Route::resource('produk', ProdukController::class)
-    ->except(['index', 'show'])
-    ->middleware(['auth', 'role:manager']);
+ // ======================================
+ // DATA BARANG
+ // ======================================
 
-// Lihat data barang: semua role
-Route::resource('produk', ProdukController::class)
-    ->only(['index', 'show'])
-    ->middleware(['auth', 'role:admin,manager,staff']);
+ // Download CSV: Admin, Manager, dan Staff
+ Route::get('/produk/export-csv', [ProdukController::class, 'exportCsv'])
+     ->middleware(['auth', 'role:admin,manager,staff'])
+     ->name('produk.export-csv');
+
+ // Import CSV: hanya Manager
+ Route::post('/produk/import-csv', [ProdukController::class, 'importCsv'])
+     ->middleware(['auth', 'role:manager'])
+     ->name('produk.import-csv');
+
+ // Tambah, simpan, edit, update, nonaktifkan: Manager
+ Route::resource('produk', ProdukController::class)
+     ->except(['index', 'show'])
+     ->middleware(['auth', 'role:manager']);
+
+ // Lihat data barang: semua role
+ Route::resource('produk', ProdukController::class)
+     ->only(['index', 'show'])
+     ->middleware(['auth', 'role:admin,manager,staff']);
+
 
 
 // ======================================
@@ -233,11 +246,18 @@ Route::middleware(['auth', 'role:admin,manager,staff'])->group(function () {
     Route::get('/laporan/export', [LaporanController::class, 'export'])
         ->name('laporan.export');
 
-    Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])
-        ->name('laporan.pdf');
-
 });
 
+// ======================================
+// AUDIT LOG
+// ======================================
+
+Route::middleware(['auth', 'role:admin,manager,staff'])->group(function () {
+
+    Route::get('/audit-log', [AuditLogController::class, 'index'])
+        ->name('audit-log.index');
+
+});
 
 // ======================================
 // STOCK OPNAME
@@ -278,21 +298,35 @@ Route::middleware('auth')->group(function () {
 
 
 // ======================================
-// MANAJEMEN PENGGUNA DAN ATRIBUT PRODUK
+// MANAJEMEN PENGGUNA
 // ======================================
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
-    // Manajemen pengguna
     Route::resource('users', UserController::class)
         ->except(['show']);
 
     Route::get('/user', [UserController::class, 'index'])
         ->name('user.index');
 
-    // Manajemen atribut produk
+});
+
+
+// ======================================
+// ATRIBUT PRODUK
+// ======================================
+
+Route::middleware('auth')->group(function () {
+
+    // Admin dan Manager boleh melihat
+    Route::get('/atribut-produk', [AtributProdukController::class, 'index'])
+        ->middleware('role:admin,manager')
+        ->name('atribut-produk.index');
+
+    // Manager boleh mengelola
     Route::resource('atribut-produk', AtributProdukController::class)
-        ->except(['show']);
+        ->except(['index', 'show'])
+        ->middleware('role:manager');
 
 });
 
