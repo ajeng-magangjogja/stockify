@@ -68,14 +68,5 @@
                 </div>
             @endforeach
         </div>
-
-        @if (auth()->user()->role === 'admin')
-            <div class="p-3">
-                <a href="{{ route('users.index') }}"
-                    class="block rounded-lg bg-[#8B6B56] px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#765746]">
-                    Edit Manajemen Pengguna
-                </a>
-            </div>
-        @endif
     </div>
 </div>

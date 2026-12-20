@@ -12,6 +12,7 @@ class AtributProduk extends Model
     protected $table = 'atribut_produks';
 
     protected $fillable = [
+        'produk_id',
         'jenis',
         'nama_atribut',
         'nilai_berat',
@@ -24,13 +25,16 @@ class AtributProduk extends Model
         'aktif' => 'boolean',
     ];
 
-    // Scope untuk mengambil atribut yang aktif
+    public function produk()
+    {
+        return $this->belongsTo(Produk::class, 'produk_id');
+    }
+
     public function scopeAktif($query)
     {
         return $query->where('aktif', true);
     }
 
-    // Scope untuk mengambil atribut berdasarkan jenis
     public function scopeJenis($query, $jenis)
     {
         return $query->where('jenis', $jenis);

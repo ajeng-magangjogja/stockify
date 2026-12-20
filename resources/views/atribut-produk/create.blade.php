@@ -20,12 +20,21 @@
                         Tambah Atribut Produk
                     </h1>
                     <p class="mt-1 text-sm text-[#A18B7D]">
-                        Tambahkan pilihan ukuran, warna, atau berat produk.
+                        Tambahkan ukuran, warna, atau berat untuk produk.
                     </p>
                 </div>
-
-                @include('partials.user-dropdown')
             </header>
+
+            {{-- Informasi Produk --}}
+            <div class="mb-6 rounded-2xl border border-[#EDE2D8] bg-white p-5 shadow-sm">
+                <p class="text-xs text-[#A18B7D]">Produk yang dipilih</p>
+                <h2 class="mt-1 text-lg font-semibold text-[#765746]">
+                    {{ $produk->nama_produk }}
+                </h2>
+                <p class="mt-1 text-xs text-[#A18B7D]">
+                    Kode Produk: {{ $produk->kode_produk }}
+                </p>
+            </div>
 
             <section class="overflow-hidden rounded-2xl border border-[#EDE2D8] bg-white shadow-sm">
 
@@ -38,9 +47,9 @@
                     </p>
                 </div>
 
-                <form action="{{ route('atribut-produk.store') }}"
+                <form action="{{ route('atribut-produk.store', $produk->id) }}"
                       method="POST"
-                      class="p-7 space-y-6">
+                      class="space-y-6 p-7">
                     @csrf
 
                     @if($errors->any())
@@ -80,7 +89,7 @@
                         <input type="text" name="nama_atribut" id="nama_atribut"
                                value="{{ old('nama_atribut') }}"
                                required maxlength="100"
-                               placeholder="Contoh: M, Merah, atau 500 gram"
+                               placeholder="Contoh: M, Merah, atau Berat Produk"
                                class="w-full rounded-lg border border-[#E8D5C4] bg-white px-3.5 py-3 text-sm outline-none transition focus:border-[#B78B72] focus:ring-2 focus:ring-[#E8D5C4]">
 
                         <p class="mt-1.5 text-xs text-[#A18B7D]">
@@ -140,7 +149,7 @@
                     </div>
 
                     <div class="flex justify-end gap-3 border-t border-[#EDE2D8] pt-6">
-                        <a href="{{ route('atribut-produk.index') }}"
+                        <a href="{{ route('atribut-produk.show', $produk->id) }}"
                            class="rounded-lg border border-[#E8D5C4] px-5 py-2.5 text-sm font-medium text-[#765746] transition hover:bg-[#FAF5EF]">
                             Batal
                         </a>

@@ -28,9 +28,7 @@ class KategoriRepository
 
    public function hasProducts(Kategori $kategori)
     {
-    return $kategori->produks()
-        ->where('aktif', true)
-        ->exists();
+    return $kategori->produks()->exists();
     }
 
     public function delete(Kategori $kategori)

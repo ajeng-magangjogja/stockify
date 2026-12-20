@@ -23,8 +23,6 @@
                         Tambahkan kategori baru untuk mengelompokkan produk.
                     </p>
                 </div>
-
-                @include('partials.user-dropdown')
             </header>
 
             <section class="overflow-hidden rounded-2xl border border-[#EDE2D8] bg-white shadow-sm">

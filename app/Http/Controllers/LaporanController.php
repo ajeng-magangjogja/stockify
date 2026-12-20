@@ -4,17 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Produk;
 use App\Models\Transaksi;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 
 class LaporanController extends Controller
 {
     /**
-     * Menampilkan laporan transaksi dan stok barang.
+     * Menampilkan laporan stok, transaksi, produk, dan aktivitas pengguna.
      */
     public function index(Request $request)
     {
-        // TES: Memastikan controller berhasil dipanggil.
-
         $validated = $request->validate([
             'tanggal_mulai' => 'nullable|date',
             'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
@@ -47,17 +46,34 @@ class LaporanController extends Controller
 
         $transaksis = $queryTransaksi->latest()->get();
 
+        // Mengambil semua data produk beserta kategorinya
+        $produks = Produk::with('kategori')
+            ->latest()
+            ->get();
+
+        // Mengambil riwayat aktivitas pengguna
+        $auditLogs = auth()->user()->role === 'admin'
+        ? AuditLog::with('user')
+        ->latest()
+        ->paginate(10, ['*'], 'aktivitas_page')
+        : null;
+
         return view('laporan.index', compact(
             'totalMasuk',
             'totalKeluar',
             'totalProduk',
             'transaksis',
             'stokMenipis',
+            'produks',
             'tanggalMulai',
-            'tanggalAkhir'
+            'tanggalAkhir',
+            'auditLogs'
         ));
     }
 
+    /**
+     * Export laporan transaksi ke CSV.
+     */
     public function export(Request $request)
     {
         $validated = $request->validate([
@@ -108,6 +124,56 @@ class LaporanController extends Controller
         }, 'laporan-stockify.csv');
     }
 
+    /**
+     * Export data produk aktif ke CSV.
+     */
+    public function exportCsv()
+    {
+        $produks = Produk::with('kategori')
+            ->where('aktif', true)
+            ->orderBy('nama_produk')
+            ->get();
+
+        return response()->streamDownload(function () use ($produks) {
+            $file = fopen('php://output', 'w');
+
+            fwrite($file, "\xEF\xBB\xBF");
+
+            fputcsv($file, [
+                'kode_produk',
+                'nama_produk',
+                'kategori_id',
+                'stok',
+                'stok_minimum',
+                'satuan',
+                'harga',
+                'ukuran',
+                'warna',
+                'berat',
+            ], ';');
+
+            foreach ($produks as $produk) {
+                fputcsv($file, [
+                    $produk->kode_produk,
+                    $produk->nama_produk,
+                    $produk->kategori_id,
+                    $produk->stok,
+                    $produk->stok_minimum,
+                    $produk->satuan,
+                    $produk->harga,
+                    $produk->ukuran,
+                    $produk->warna,
+                    $produk->berat,
+                ], ';');
+            }
+
+            fclose($file);
+        }, 'data-produk-stockify.csv');
+    }
+
+    /**
+     * Filter tanggal transaksi.
+     */
     private function filterTanggal($query, $tanggalMulai, $tanggalAkhir)
     {
         if ($tanggalMulai) {

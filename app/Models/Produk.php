@@ -23,14 +23,37 @@ class Produk extends Model
         'berat',
     ];
 
-    // Relasi: produk dimiliki oleh satu kategori
     public function kategori()
     {
         return $this->belongsTo(Kategori::class);
     }
-    // Relasi: produk memiliki banyak riwayat Stock Opname
+
     public function stockOpnames()
     {
         return $this->hasMany(StockOpname::class, 'produk_id');
+    }
+
+    // Relasi atribut lama, dipertahankan sementara
+    public function atributProduks()
+    {
+        return $this->hasMany(AtributProduk::class, 'produk_id');
+    }
+
+    // Relasi ukuran produk
+    public function ukuranProduks()
+    {
+        return $this->hasMany(UkuranProduk::class, 'produk_id');
+    }
+
+    // Relasi berat produk
+    public function beratProduks()
+    {
+        return $this->hasMany(BeratProduk::class, 'produk_id');
+    }
+
+    // Relasi warna produk
+    public function warnaProduks()
+    {
+        return $this->hasMany(WarnaProduk::class, 'produk_id');
     }
 }

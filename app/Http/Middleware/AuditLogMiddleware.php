@@ -35,7 +35,7 @@ class AuditLogMiddleware
 
         $routeName = $request->route()?->getName();
 
-        // Abaikan proses login, logout, dan pergantian akun.
+        // Abaikan login, logout, dan pergantian akun.
         if (in_array($routeName, [
             'login',
             'logout',
@@ -59,33 +59,50 @@ class AuditLogMiddleware
     private function getActivityName(?string $routeName): string
     {
         $activities = [
+            // PRODUK
             'produk.store' => 'Menambahkan produk',
             'produk.update' => 'Mengubah produk',
             'produk.destroy' => 'Menonaktifkan produk',
             'produk.import-csv' => 'Mengimpor data produk',
 
+            // KATEGORI
             'kategori.store' => 'Menambahkan kategori',
             'kategori.update' => 'Mengubah kategori',
             'kategori.destroy' => 'Menghapus kategori',
 
+            // SUPPLIER
             'supplier.store' => 'Menambahkan supplier',
             'supplier.update' => 'Mengubah supplier',
             'supplier.destroy' => 'Menghapus supplier',
 
+            // TRANSAKSI
             'transaksi.store' => 'Menambahkan transaksi',
             'transaksi.konfirmasi' => 'Mengonfirmasi transaksi',
 
+            // STOCK OPNAME
             'stock-opname.store' => 'Menambahkan stock opname',
             'stock-opname.update' => 'Mengubah stock opname',
             'stock-opname.destroy' => 'Menghapus stock opname',
 
+            // PENGGUNA
             'users.store' => 'Menambahkan pengguna',
             'users.update' => 'Mengubah pengguna',
             'users.destroy' => 'Menghapus pengguna',
 
-            'atribut-produk.store' => 'Menambahkan atribut produk',
-            'atribut-produk.update' => 'Mengubah atribut produk',
-            'atribut-produk.destroy' => 'Menghapus atribut produk',
+            // UKURAN PRODUK
+            'ukuran-produk.store' => 'Menambahkan ukuran produk',
+            'ukuran-produk.update' => 'Mengubah ukuran produk',
+            'ukuran-produk.destroy' => 'Menghapus ukuran produk',
+
+            // BERAT PRODUK
+            'berat-produk.store' => 'Menambahkan berat produk',
+            'berat-produk.update' => 'Mengubah berat produk',
+            'berat-produk.destroy' => 'Menghapus berat produk',
+
+            // WARNA PRODUK
+            'warna-produk.store' => 'Menambahkan warna produk',
+            'warna-produk.update' => 'Mengubah warna produk',
+            'warna-produk.destroy' => 'Menghapus warna produk',
         ];
 
         return $activities[$routeName] ?? 'Melakukan aktivitas';

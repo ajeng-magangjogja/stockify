@@ -86,7 +86,7 @@
                                         </td>
 
                                         <td class="px-4 py-3.5 text-[#765F50]">
-                                            {{ $kategori->deskripsi ?: '-' }}
+                                            {{ $kategori->produks->pluck('nama_produk')->join(', ') ?: '-' }}
                                         </td>
 
                                         @if(auth()->user()->role === 'admin')

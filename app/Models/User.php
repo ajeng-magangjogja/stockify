@@ -30,4 +30,9 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+    // Relasi ke riwayat aktivitas
+    public function auditLogs()
+    {
+        return $this->hasMany(AuditLog::class);
+    }
 }
