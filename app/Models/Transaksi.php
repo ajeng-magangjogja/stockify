@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Transaksi extends Model
 {
@@ -11,6 +12,7 @@ class Transaksi extends Model
     protected $fillable = [
         'kode_transaksi',
         'produk_id',
+        'variant_id',
         'jenis_transaksi',
         'jumlah',
         'tanggal_transaksi',
@@ -19,14 +21,17 @@ class Transaksi extends Model
         'status',
     ];
 
-    // Relasi: transaksi terhubung dengan satu produk
-    public function produk()
+    public function produk(): BelongsTo
     {
         return $this->belongsTo(Produk::class);
     }
 
-    // Relasi: transaksi dibuat oleh satu pengguna
-    public function user()
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProdukVariant::class, 'variant_id');
+    }
+
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

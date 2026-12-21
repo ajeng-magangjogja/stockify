@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Produk;
 use App\Models\WarnaProduk;
+use App\Services\ProdukVariantGenerator;
 use Illuminate\Http\Request;
 
 class WarnaProdukController extends Controller
@@ -13,22 +14,28 @@ class WarnaProdukController extends Controller
         return view('atribut-produk.warna.create', compact('produk'));
     }
 
-    public function store(Request $request, Produk $produk)
-    {
-        $validated = $request->validate([
-            'nama_warna' => 'required|string|max:100',
-            'kode_warna' => 'nullable|string|max:20',
-        ]);
+            public function store(
+            Request $request,
+            Produk $produk,
+            ProdukVariantGenerator $variantGenerator
+        ) {
+            $validated = $request->validate([
+                'nama_warna' => 'required|string|max:100',
+                'kode_warna' => 'nullable|string|max:20',
+            ]);
 
-        $validated['produk_id'] = $produk->id;
-        $validated['aktif'] = true;
+            $validated['produk_id'] = $produk->id;
+            $validated['aktif'] = true;
 
-        WarnaProduk::create($validated);
+            WarnaProduk::create($validated);
 
-        return redirect()
-            ->route('atribut-produk.show', $produk->id)
-            ->with('success', 'Warna produk berhasil ditambahkan.');
-    }
+            // Buat kombinasi varian otomatis
+            $variantGenerator->generate($produk);
+
+            return redirect()
+                ->route('atribut-produk.show', $produk->id)
+                ->with('success', 'Warna berhasil ditambahkan dan varian diperbarui.');
+        }
 
     public function edit(WarnaProduk $warna)
     {

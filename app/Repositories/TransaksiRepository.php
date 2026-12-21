@@ -3,25 +3,29 @@
 namespace App\Repositories;
 
 use App\Models\Produk;
+use App\Models\ProdukVariant;
 use App\Models\Transaksi;
 
 class TransaksiRepository
 {
-    // Mengambil seluruh transaksi beserta relasinya
+    // Mengambil transaksi beserta produk, varian, dan pengguna
     public function getAll()
     {
-        return Transaksi::with(['produk', 'user'])
+        return Transaksi::with(['produk', 'variant', 'user'])
             ->latest()
             ->get();
     }
 
-    // Mengambil produk yang masih aktif
+    // Mengambil produk aktif beserta seluruh variannya
     public function getActiveProducts()
     {
-        return Produk::where('aktif', true)->get();
+        return Produk::with('variants')
+            ->where('aktif', true)
+            ->orderBy('nama_produk')
+            ->get();
     }
 
-    // Mengambil produk dan mengunci datanya selama transaksi database
+    // Mengunci produk selama transaksi database
     public function findProductForUpdate($id)
     {
         return Produk::where('id', $id)
@@ -29,7 +33,16 @@ class TransaksiRepository
             ->firstOrFail();
     }
 
-    // Mengambil transaksi dan mengunci datanya
+    // Mengunci varian dan memastikan varian milik produk yang dipilih
+    public function findVariantForUpdate($variantId, $produkId)
+    {
+        return ProdukVariant::where('id', $variantId)
+            ->where('produk_id', $produkId)
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
+    // Mengunci transaksi
     public function findTransactionForUpdate($id)
     {
         return Transaksi::where('id', $id)
@@ -37,22 +50,32 @@ class TransaksiRepository
             ->firstOrFail();
     }
 
-    // Menyimpan transaksi baru
+    // Menyimpan transaksi
     public function create(array $data)
     {
         return Transaksi::create($data);
     }
 
-    // Menambah stok barang
-    public function increaseStock(Produk $produk, int $jumlah)
+    // Menambah stok varian
+    public function increaseVariantStock(ProdukVariant $variant, int $jumlah)
     {
-        return $produk->increment('stok', $jumlah);
+        return $variant->increment('stok', $jumlah);
     }
 
-    // Mengurangi stok barang
-    public function decreaseStock(Produk $produk, int $jumlah)
+    // Mengurangi stok varian
+    public function decreaseVariantStock(ProdukVariant $variant, int $jumlah)
     {
-        return $produk->decrement('stok', $jumlah);
+        return $variant->decrement('stok', $jumlah);
+    }
+
+    // Menyamakan stok utama produk dengan total stok seluruh varian
+    public function syncProductStock(Produk $produk)
+    {
+        $totalStok = $produk->variants()->sum('stok');
+
+        return $produk->update([
+            'stok' => $totalStok,
+        ]);
     }
 
     // Memperbarui status transaksi

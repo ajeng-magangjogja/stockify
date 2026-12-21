@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Produk;
 use App\Models\UkuranProduk;
+use App\Services\ProdukVariantGenerator;
 use Illuminate\Http\Request;
 
 class UkuranProdukController extends Controller
@@ -13,7 +14,12 @@ class UkuranProdukController extends Controller
         return view('atribut-produk.ukuran.create', compact('produk'));
     }
 
-    public function store(Request $request, Produk $produk)
+    public function store(
+        Request $request,
+        Produk $produk,
+        ProdukVariantGenerator $variantGenerator
+    )
+
     {
         $validated = $request->validate([
             'nama_ukuran' => 'required|string|max:100',
@@ -26,9 +32,12 @@ class UkuranProdukController extends Controller
 
         UkuranProduk::create($validated);
 
+        // Buat kombinasi varian otomatis
+        $variantGenerator->generate($produk);
+
         return redirect()
             ->route('atribut-produk.show', $produk->id)
-            ->with('success', 'Ukuran produk berhasil ditambahkan.');
+            ->with('success', 'Ukuran berhasil ditambahkan dan varian diperbarui.');
     }
 
     public function edit(UkuranProduk $ukuran)

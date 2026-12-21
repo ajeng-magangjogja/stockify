@@ -34,58 +34,60 @@ class TransaksiService
                 'required',
                 Rule::exists('produks', 'id')->where('aktif', true),
             ],
+            'variant_id' => [
+                'required',
+                Rule::exists('produk_variants', 'id'),
+            ],
             'jenis_transaksi' => 'required|in:masuk,keluar',
             'jumlah' => 'required|integer|min:1',
             'tanggal_transaksi' => 'required|date',
             'keterangan' => 'nullable|string',
         ], [
             'produk_id.exists' => 'Barang tidak ditemukan atau sudah dinonaktifkan.',
+            'variant_id.required' => 'Silakan pilih varian produk.',
+            'variant_id.exists' => 'Varian produk tidak ditemukan.',
         ])->validate();
 
         return DB::transaction(function () use ($validated, $userId) {
             $produk = $this->transaksiRepository
                 ->findProductForUpdate($validated['produk_id']);
 
+            $variant = $this->transaksiRepository
+                ->findVariantForUpdate(
+                    $validated['variant_id'],
+                    $produk->id
+                );
+
             if (
                 $validated['jenis_transaksi'] === 'keluar' &&
-                $produk->stok < $validated['jumlah']
+                $variant->stok < $validated['jumlah']
             ) {
                 return [
                     'success' => false,
-                    'message' => 'Stok barang tidak mencukupi.',
+                    'message' => 'Stok varian tidak mencukupi.',
                 ];
             }
 
-            if ($validated['jenis_transaksi'] === 'masuk') {
-                $this->transaksiRepository->increaseStock(
-                    $produk,
-                    $validated['jumlah']
-                );
-
-                $status = 'dikonfirmasi';
-            } else {
-                $status = 'persiapan';
-            }
-
             $this->transaksiRepository->create([
-                'kode_transaksi' => 'TRX-' . now()->format('YmdHis'),
-                'produk_id' => $validated['produk_id'],
+                'kode_transaksi' => 'TRX-' . now()->format('YmdHis') . '-' . random_int(100, 999),
+                'produk_id' => $produk->id,
+                'variant_id' => $variant->id,
                 'jenis_transaksi' => $validated['jenis_transaksi'],
                 'jumlah' => $validated['jumlah'],
                 'tanggal_transaksi' => $validated['tanggal_transaksi'],
                 'keterangan' => $validated['keterangan'] ?? null,
                 'user_id' => $userId,
-                'status' => $status,
+                'status' => 'persiapan',
             ]);
 
             return [
                 'success' => true,
-                'message' => 'Transaksi berhasil disimpan.',
+                'message' => 'Transaksi berhasil disimpan dan menunggu konfirmasi Manager.',
             ];
         });
     }
 
-    // Konfirmasi transaksi keluar oleh Manager
+    // Konfirmasi transaksi oleh Manager
     public function confirm($id)
     {
         return DB::transaction(function () use ($id) {
@@ -102,17 +104,32 @@ class TransaksiService
             $produk = $this->transaksiRepository
                 ->findProductForUpdate($transaksi->produk_id);
 
-            if ($produk->stok < $transaksi->jumlah) {
-                return [
-                    'success' => false,
-                    'message' => 'Stok tidak mencukupi untuk konfirmasi.',
-                ];
+            $variant = $this->transaksiRepository
+                ->findVariantForUpdate(
+                    $transaksi->variant_id,
+                    $produk->id
+                );
+
+            if ($transaksi->jenis_transaksi === 'masuk') {
+                $this->transaksiRepository->increaseVariantStock(
+                    $variant,
+                    $transaksi->jumlah
+                );
+            } else {
+                if ($variant->stok < $transaksi->jumlah) {
+                    return [
+                        'success' => false,
+                        'message' => 'Stok varian tidak mencukupi untuk konfirmasi.',
+                    ];
+                }
+
+                $this->transaksiRepository->decreaseVariantStock(
+                    $variant,
+                    $transaksi->jumlah
+                );
             }
 
-            $this->transaksiRepository->decreaseStock(
-                $produk,
-                $transaksi->jumlah
-            );
+            $this->transaksiRepository->syncProductStock($produk);
 
             $this->transaksiRepository->updateStatus(
                 $transaksi,

@@ -28,9 +28,7 @@
     </a>
 
     {{-- DATA MASTER --}}
-    <details class="group mb-1"
-        {{ request()->routeIs('produk.*', 'kategori.*', 'atribut-produk.*', 'supplier.*') ? 'open' : '' }}>
-
+    <details id="dropdown-data-master" class="group mb-1">
         <summary class="mb-1 flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 text-[13px] text-white transition hover:translate-x-[3px] hover:bg-white hover:text-[#765746] [&::-webkit-details-marker]:hidden">
             <span class="flex items-center gap-3">
                 <i data-lucide="database" class="h-[18px] w-[18px]"></i>
@@ -69,9 +67,7 @@
     </details>
 
     {{-- OPERASIONAL --}}
-    <details class="group mb-1"
-        {{ request()->routeIs('transaksi.*', 'stock-opname.*') ? 'open' : '' }}>
-
+    <details id="dropdown-operasional" class="group mb-1">
         <summary class="mb-1 flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 text-[13px] text-white transition hover:translate-x-[3px] hover:bg-white hover:text-[#765746] [&::-webkit-details-marker]:hidden">
             <span class="flex items-center gap-3">
                 <i data-lucide="settings" class="h-[18px] w-[18px]"></i>
@@ -135,7 +131,37 @@
     </form>
 
 </aside>
+
 <script src="https://unpkg.com/lucide@latest"></script>
 <script>
     lucide.createIcons();
+
+    // Menyimpan kondisi dropdown meskipun halaman berpindah atau reload
+    document.addEventListener('DOMContentLoaded', function () {
+        const dropdowns = [
+            'dropdown-data-master',
+            'dropdown-operasional'
+        ];
+
+        dropdowns.forEach(function (id) {
+            const dropdown = document.getElementById(id);
+
+            if (!dropdown) return;
+
+            const savedState = sessionStorage.getItem(id);
+
+            if (savedState === 'open') {
+                dropdown.open = true;
+            } else if (savedState === 'closed') {
+                dropdown.open = false;
+            }
+
+            dropdown.addEventListener('toggle', function () {
+                sessionStorage.setItem(
+                    id,
+                    dropdown.open ? 'open' : 'closed'
+                );
+            });
+        });
+    });
 </script>

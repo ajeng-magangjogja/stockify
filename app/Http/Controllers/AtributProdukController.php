@@ -37,7 +37,7 @@ class AtributProdukController extends Controller
         ));
     }
 
-    // Menampilkan detail ukuran, berat, dan warna berdasarkan produk
+    // Menampilkan detail atribut produk
     public function show(Produk $produk)
     {
         $produk->load([
@@ -47,6 +47,13 @@ class AtributProdukController extends Controller
             'warnaProduks',
         ]);
 
-        return view('atribut-produk.show', compact('produk'));
+        // Pagination khusus tabel warna: 10 data per halaman
+        $warnaProduks = $produk->warnaProduks()
+            ->paginate(10);
+
+        return view('atribut-produk.show', compact(
+            'produk',
+            'warnaProduks'
+        ));
     }
 }

@@ -35,14 +35,23 @@ class AuditLogMiddleware
 
         $routeName = $request->route()?->getName();
 
-        // Abaikan login, logout, dan pergantian akun.
+        // Abaikan aktivitas yang sudah dicatat oleh Observer.
         if (in_array($routeName, [
             'login',
             'logout',
             'account.switch',
+
+            // Produk dicatat oleh AuditLogObserver
+            'produk.store',
+            'produk.update',
+            'produk.destroy',
+
+            // Transaksi dicatat oleh TransaksiObserver
+            'transaksi.store',
+            'transaksi.konfirmasi',
         ])) {
-            return $response;
-        }
+    return $response;
+}
 
         $aktivitas = $this->getActivityName($routeName);
 

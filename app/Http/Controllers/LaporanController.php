@@ -129,7 +129,7 @@ class LaporanController extends Controller
      */
     public function exportCsv()
     {
-        $produks = Produk::with('kategori')
+        $produks = Produk::with(['kategori', 'beratProduks'])
             ->where('aktif', true)
             ->orderBy('nama_produk')
             ->get();
@@ -153,6 +153,14 @@ class LaporanController extends Controller
             ], ';');
 
             foreach ($produks as $produk) {
+            $berat = $produk->beratProduks
+                ->where('aktif', true)
+                ->map(function ($item) {
+                    return $item
+                    ->nilai_berat . ' ' . $item->satuan;
+                })
+                ->implode(', ');
+
                 fputcsv($file, [
                     $produk->kode_produk,
                     $produk->nama_produk,
@@ -163,7 +171,7 @@ class LaporanController extends Controller
                     $produk->harga,
                     $produk->ukuran,
                     $produk->warna,
-                    $produk->berat,
+                    $berat ?: '-',
                 ], ';');
             }
 
