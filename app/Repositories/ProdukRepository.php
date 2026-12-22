@@ -8,17 +8,17 @@ use Illuminate\Support\Facades\DB;
 
 class ProdukRepository
 {
-    // Mengambil semua produk aktif beserta kategorinya dan berat
+    // Mengambil semua produk aktif beserta relasinya
     public function getAllActive()
     {
-    return Produk::with([
-        'kategori',
-        'beratProduks',
-        'variants',
-    ])
-        ->where('aktif', true)
-        ->latest()
-        ->get();
+        return Produk::with([
+            'kategori',
+            'beratProduks',
+            'variants',
+        ])
+            ->where('aktif', true)
+            ->latest()
+            ->get();
     }
 
     // Mengambil seluruh kategori
@@ -39,10 +39,11 @@ class ProdukRepository
         return $produk->update($data);
     }
 
-// Menghapus produk permanen beserta seluruh relasinya
+    // Menghapus produk beserta seluruh relasinya
     public function delete(Produk $produk)
     {
         return DB::transaction(function () use ($produk) {
+
             $produk->variants()->delete();
             $produk->atributProduks()->delete();
             $produk->ukuranProduks()->delete();
@@ -53,8 +54,7 @@ class ProdukRepository
         });
     }
 
-
-    // Menonaktifkan produk (fungsi lama dipertahankan)
+    // Menonaktifkan produk
     public function deactivate(Produk $produk)
     {
         return $produk->update([

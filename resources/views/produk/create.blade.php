@@ -8,51 +8,68 @@
 </head>
 
 <body class="min-h-screen bg-[#FAF5EF] font-sans text-[#5F493D]">
+
     @include('partials.akses-alert')
     @include('partials.sidebar')
 
-    <main class="min-h-screen ml-[255px] p-8">
-        <div class="mx-auto max-w-4xl">
+    <main class="min-h-screen px-5 py-7 md:ml-[255px] md:px-8 lg:px-10">
+
+        <div class="mx-auto max-w-5xl">
 
             {{-- HEADER --}}
-            <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
+            <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-semibold text-[#765746]">
+                    <p class="mb-1 text-xs font-semibold uppercase tracking-[2px] text-[#B49A88]">
+                        Data Master / Produk
+                    </p>
+                    <h1 class="text-2xl font-bold tracking-tight text-[#765746] md:text-3xl">
                         Tambah Produk
                     </h1>
                     <p class="mt-1 text-sm text-[#A18B7D]">
-                        Lengkapi informasi produk, ukuran, dan warna.
+                        Tambahkan informasi produk baru ke Stockify.
                     </p>
                 </div>
 
                 @include('partials.user-dropdown')
-            </div>
+            </header>
 
             <section class="overflow-hidden rounded-2xl border border-[#EDE2D8] bg-white shadow-sm">
 
-                <div class="border-b border-[#EDE2D8] px-7 py-5">
-                    <h2 class="text-base font-semibold text-[#765746]">
-                        Informasi Produk Baru
-                    </h2>
-                    <p class="mt-1 text-xs text-[#A18B7D]">
-                        Masukkan identitas dan atribut produk.
-                    </p>
+                {{-- JUDUL FORM --}}
+                <div class="flex items-center gap-3 border-b border-[#EDE2D8] px-5 py-5 md:px-7">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F3E9DF] text-[#8B6B56]">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="1.7"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 5v14"/>
+                            <path d="M5 12h14"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h2 class="text-base font-bold text-[#765746]">
+                            Informasi Produk Baru
+                        </h2>
+                        <p class="mt-1 text-xs text-[#A18B7D]">
+                            Masukkan identitas, persediaan, harga, dan berat produk.
+                        </p>
+                    </div>
                 </div>
 
                 <form action="{{ route('produk.store') }}"
                       method="POST"
                       enctype="multipart/form-data"
-                      class="p-7">
+                      class="p-5 md:p-7">
 
                     @csrf
 
                     {{-- ERROR --}}
                     @if ($errors->any())
-                        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                             <p class="mb-2 font-semibold">
                                 Periksa kembali data berikut:
                             </p>
-                            <ul class="list-disc space-y-1 pl-5">
+                            <ul class="list-inside list-disc space-y-1 text-xs">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
@@ -61,15 +78,22 @@
                     @endif
 
                     {{-- IDENTITAS PRODUK --}}
-                    <div class="mb-7">
-                        <h3 class="mb-5 text-sm font-semibold text-[#765746]">
-                            Identitas Produk
-                        </h3>
+                    <div class="mb-8">
+
+                        <div class="mb-4 border-b border-[#F1E9E1] pb-3">
+                            <h3 class="text-sm font-bold text-[#765746]">
+                                Identitas Produk
+                            </h3>
+                            <p class="mt-1 text-xs text-[#A18B7D]">
+                                Informasi dasar produk yang akan didaftarkan.
+                            </p>
+                        </div>
 
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
+                            {{-- KODE PRODUK --}}
                             <div>
-                                <label for="kode_produk" class="mb-2 block text-xs font-medium">
+                                <label for="kode_produk" class="mb-2 block text-xs font-semibold text-[#765746]">
                                     Kode Produk <span class="text-red-500">*</span>
                                 </label>
                                 <input type="text"
@@ -78,11 +102,15 @@
                                        value="{{ old('kode_produk') }}"
                                        placeholder="Contoh: A-801"
                                        required
-                                       class="w-full rounded-lg border border-[#E8D5C4] px-3.5 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                       class="w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] px-4 py-3 text-sm outline-none focus:border-[#B78B72] focus:ring-2 focus:ring-[#E8D5C4]">
+                                @error('kode_produk')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                             </div>
 
+                            {{-- NAMA PRODUK --}}
                             <div>
-                                <label for="nama_produk" class="mb-2 block text-xs font-medium">
+                                <label for="nama_produk" class="mb-2 block text-xs font-semibold text-[#765746]">
                                     Nama Produk <span class="text-red-500">*</span>
                                 </label>
                                 <input type="text"
@@ -91,17 +119,21 @@
                                        value="{{ old('nama_produk') }}"
                                        placeholder="Masukkan nama produk"
                                        required
-                                       class="w-full rounded-lg border border-[#E8D5C4] px-3.5 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                       class="w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] px-4 py-3 text-sm outline-none focus:border-[#B78B72] focus:ring-2 focus:ring-[#E8D5C4]">
+                                @error('nama_produk')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                             </div>
 
+                            {{-- KATEGORI --}}
                             <div>
-                                <label for="kategori_id" class="mb-2 block text-xs font-medium">
+                                <label for="kategori_id" class="mb-2 block text-xs font-semibold text-[#765746]">
                                     Kategori <span class="text-red-500">*</span>
                                 </label>
                                 <select id="kategori_id"
                                         name="kategori_id"
                                         required
-                                        class="w-full rounded-lg border border-[#E8D5C4] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                        class="w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] px-4 py-3 text-sm outline-none focus:border-[#B78B72]">
                                     <option value="">Pilih Kategori</option>
 
                                     @foreach ($kategoris as $kategori)
@@ -111,50 +143,87 @@
                                         </option>
                                     @endforeach
                                 </select>
+                                @error('kategori_id')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                             </div>
 
+                            {{-- FOTO PRODUK --}}
                             <div>
-                                <label for="foto" class="mb-2 block text-xs font-medium">
+                                <label class="mb-2 block text-xs font-semibold text-[#765746]">
                                     Foto Produk
                                 </label>
 
-                                <div class="flex items-center gap-2">
-                                    <input type="file"
-                                           name="foto"
-                                           id="foto"
-                                           accept="image/*"
-                                           class="hidden">
+                                <div class="flex flex-wrap items-center gap-3">
 
-                                    <label for="foto"
-                                           class="inline-flex cursor-pointer items-center rounded-md bg-[#F3E9DF] px-3 py-2 text-xs font-semibold text-[#765746] hover:bg-[#E8D5C4]">
-                                        Choose File
+                                    <input
+                                        type="file"
+                                        name="foto"
+                                        id="foto"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        class="hidden"
+                                    >
+
+                                    <label
+                                        for="foto"
+                                        class="inline-flex cursor-pointer items-center rounded-lg bg-[#F3E9DF] px-4 py-2 text-xs font-semibold text-[#765746] transition hover:bg-[#EDE2D8]"
+                                    >
+                                        Pilih Foto
                                     </label>
 
-                                    <span id="nama-file-foto"
-                                          class="hidden max-w-[180px] truncate text-xs text-[#A18B7D]">
+                                    <span id="nama-file-foto" class="text-[11px] text-[#A18B7D]">
+                                        Belum ada foto dipilih
                                     </span>
+
                                 </div>
 
-                                <p class="mt-1.5 text-xs text-[#A18B7D]">
+                                <p class="mt-2 text-[11px] text-[#A18B7D]">
                                     Format JPG, JPEG, PNG, atau WEBP.
                                 </p>
+
+                                @error('foto')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                             </div>
 
                         </div>
                     </div>
 
-                    <div class="mb-7 border-t border-[#EDE2D8]"></div>
+                    {{-- PERSEDIAAN DAN HARGA --}}
+                    <div class="mb-8">
 
-                    {{-- PERSEDIAAN PRODUK --}}
-                    <div class="mb-7">
-                        <h3 class="mb-5 text-sm font-semibold text-[#765746]">
-                            Persediaan Produk
-                        </h3>
+                        <div class="mb-4 border-b border-[#F1E9E1] pb-3">
+                            <h3 class="text-sm font-bold text-[#765746]">
+                                Persediaan dan Harga
+                            </h3>
+                            <p class="mt-1 text-xs text-[#A18B7D]">
+                                Tentukan stok awal dan harga produk.
+                            </p>
+                        </div>
 
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
+                            {{-- STOK --}}
                             <div>
-                                <label for="stok_minimum" class="mb-2 block text-xs font-medium">
+                                <label for="stok" class="mb-2 block text-xs font-semibold text-[#765746]">
+                                    Stok Awal <span class="text-red-500">*</span>
+                                </label>
+                                <input type="number"
+                                       id="stok"
+                                       name="stok"
+                                       value="{{ old('stok', 0) }}"
+                                       min="0"
+                                       required
+                                       placeholder="Masukkan stok awal"
+                                       class="w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] px-4 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                @error('stok')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- STOK MINIMUM --}}
+                            <div>
+                                <label for="stok_minimum" class="mb-2 block text-xs font-semibold text-[#765746]">
                                     Stok Minimum <span class="text-red-500">*</span>
                                 </label>
                                 <input type="number"
@@ -163,11 +232,15 @@
                                        value="{{ old('stok_minimum', 5) }}"
                                        min="0"
                                        required
-                                       class="w-full rounded-lg border border-[#E8D5C4] px-3.5 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                       class="w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] px-4 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                @error('stok_minimum')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                             </div>
 
+                            {{-- SATUAN --}}
                             <div>
-                                <label for="satuan" class="mb-2 block text-xs font-medium">
+                                <label for="satuan" class="mb-2 block text-xs font-semibold text-[#765746]">
                                     Satuan <span class="text-red-500">*</span>
                                 </label>
                                 <input type="text"
@@ -176,149 +249,61 @@
                                        value="{{ old('satuan') }}"
                                        placeholder="Contoh: pcs, box, kg"
                                        required
-                                       class="w-full rounded-lg border border-[#E8D5C4] px-3.5 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                       class="w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] px-4 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                @error('satuan')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                             </div>
 
+                            {{-- HARGA --}}
                             <div>
-                                <label for="harga" class="mb-2 block text-xs font-medium">
-                                    Harga Default Produk <span class="text-red-500">*</span>
+                                <label for="harga" class="mb-2 block text-xs font-semibold text-[#765746]">
+                                    Harga Produk <span class="text-red-500">*</span>
                                 </label>
-                                <input type="number"
-                                       id="harga"
-                                       name="harga"
-                                       value="{{ old('harga') }}"
-                                       min="0"
-                                       step="0.01"
-                                       placeholder="Masukkan harga"
-                                       required
-                                       class="w-full rounded-lg border border-[#E8D5C4] px-3.5 py-3 text-sm outline-none focus:border-[#B78B72]">
 
-                                <p class="mt-1 text-xs text-[#A18B7D]">
-                                    Harga ini digunakan sebagai harga awal seluruh kombinasi varian.
-                                </p>
-                            </div>
+                                <div class="flex overflow-hidden rounded-xl border border-[#E8D5C4] bg-[#FAF5EF]">
+                                    <span class="flex items-center border-r border-[#E8D5C4] px-4 text-sm font-semibold text-[#8B6B56]">
+                                        Rp
+                                    </span>
 
-                        </div>
-                    </div>
-
-                    <div class="mb-7 border-t border-[#EDE2D8]"></div>
-
-                    {{-- ATRIBUT UKURAN --}}
-                    <div class="mb-7 rounded-xl border border-[#E8D5C4] bg-[#FFFCF9] p-5">
-
-                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h3 class="text-sm font-semibold text-[#765746]">
-                                    Daftar Ukuran
-                                </h3>
-                                <p class="mt-1 text-xs text-[#A18B7D]">
-                                    Tambahkan setiap ukuran dalam baris terpisah.
-                                </p>
-                            </div>
-
-                            <button type="button"
-                                    id="tambah-ukuran"
-                                    class="rounded-lg bg-[#8B6B56] px-3 py-2 text-xs font-semibold text-white hover:bg-[#765746]">
-                                + Tambah Ukuran
-                            </button>
-                        </div>
-
-                        <div id="daftar-ukuran" class="space-y-3">
-
-                            @php
-                                $ukuranLama = old('ukuran', ['']);
-                            @endphp
-
-                            @foreach ($ukuranLama as $ukuran)
-                                <div class="item-ukuran flex gap-2">
-                                    <input type="text"
-                                           name="ukuran[]"
-                                           value="{{ $ukuran }}"
-                                           placeholder="Contoh: 27"
-                                           class="w-full rounded-lg border border-[#E8D5C4] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#B78B72]">
-
-                                    <button type="button"
-                                            class="hapus-ukuran rounded-lg px-3 text-xs font-semibold text-red-500 hover:bg-red-50">
-                                        Hapus
-                                    </button>
+                                    <input type="number"
+                                           id="harga"
+                                           name="harga"
+                                           value="{{ old('harga') }}"
+                                           min="0"
+                                           step="0.01"
+                                           placeholder="Masukkan harga"
+                                           required
+                                           class="block min-w-0 flex-1 bg-transparent px-4 py-3 text-sm outline-none">
                                 </div>
-                            @endforeach
 
-                        </div>
-                    </div>
-
-                    {{-- ATRIBUT WARNA --}}
-                    <div class="mb-7 rounded-xl border border-[#E8D5C4] bg-[#FFFCF9] p-5">
-
-                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h3 class="text-sm font-semibold text-[#765746]">
-                                    Daftar Warna
-                                </h3>
-                                <p class="mt-1 text-xs text-[#A18B7D]">
-                                    Tambahkan setiap warna dalam baris terpisah.
-                                </p>
+                                @error('harga')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                             </div>
 
-                            <button type="button"
-                                    id="tambah-warna"
-                                    class="rounded-lg bg-[#8B6B56] px-3 py-2 text-xs font-semibold text-white hover:bg-[#765746]">
-                                + Tambah Warna
-                            </button>
-                        </div>
-
-                        <div id="daftar-warna" class="space-y-3">
-
-                            @php
-                                $warnaLama = old('warna', ['']);
-                            @endphp
-
-                            @foreach ($warnaLama as $warna)
-                                <div class="item-warna flex gap-2">
-                                    <input type="text"
-                                           name="warna[]"
-                                           value="{{ $warna }}"
-                                           placeholder="Contoh: Hitam"
-                                           class="w-full rounded-lg border border-[#E8D5C4] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#B78B72]">
-
-                                    <button type="button"
-                                            class="hapus-warna rounded-lg px-3 text-xs font-semibold text-red-500 hover:bg-red-50">
-                                        Hapus
-                                    </button>
-                                </div>
-                            @endforeach
-
                         </div>
                     </div>
-
-                    <div class="mb-7 rounded-xl bg-[#F8F1EA] p-4 text-xs leading-6 text-[#8B6B56]">
-                        <strong>Contoh kombinasi otomatis:</strong>
-                        <p>
-                            3 ukuran (27, 28, 29) × 2 warna (Hitam, Merah)
-                            = 6 varian produk.
-                        </p>
-                        <p>
-                            Stok awal setiap varian adalah 0 dan harga mengikuti harga default produk.
-                        </p>
-                    </div>
-
-                    <div class="mb-7 border-t border-[#EDE2D8]"></div>
 
                     {{-- BERAT PRODUK --}}
-                    <div class="mb-7">
-                        <h3 class="mb-2 text-sm font-semibold text-[#765746]">
-                            Informasi Berat
-                        </h3>
-                        <p class="mb-5 text-xs text-[#A18B7D]">
-                            Berat produk bersifat opsional.
-                        </p>
+                    <div class="mb-8">
 
-                        <div class="max-w-md">
-                            <label for="berat" class="mb-2 block text-xs font-medium">
-                                Berat Produk
-                            </label>
+                        <div class="mb-4 border-b border-[#F1E9E1] pb-3">
+                            <h3 class="text-sm font-bold text-[#765746]">
+                                Informasi Berat
+                            </h3>
+                            <p class="mt-1 text-xs text-[#A18B7D]">
+                                Berat produk bersifat opsional.
+                            </p>
+                        </div>
 
-                            <div class="flex gap-2">
+                        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                            {{-- BERAT --}}
+                            <div>
+                                <label for="berat" class="mb-2 block text-xs font-semibold text-[#765746]">
+                                    Berat Produk
+                                </label>
                                 <input type="number"
                                        id="berat"
                                        name="berat"
@@ -326,10 +311,20 @@
                                        min="0"
                                        step="0.01"
                                        placeholder="Masukkan berat produk"
-                                       class="min-w-0 flex-1 rounded-lg border border-[#E8D5C4] px-3.5 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                       class="w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] px-4 py-3 text-sm outline-none focus:border-[#B78B72]">
+                                @error('berat')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
+                            </div>
 
-                                <select name="satuan_berat"
-                                        class="w-28 rounded-lg border border-[#E8D5C4] bg-white px-3 py-3 text-sm outline-none focus:border-[#B78B72]">
+                            {{-- SATUAN BERAT --}}
+                            <div>
+                                <label for="satuan_berat" class="mb-2 block text-xs font-semibold text-[#765746]">
+                                    Satuan Berat
+                                </label>
+                                <select id="satuan_berat"
+                                        name="satuan_berat"
+                                        class="w-full rounded-xl border border-[#E8D5C4] bg-[#FAF5EF] px-4 py-3 text-sm outline-none focus:border-[#B78B72]">
                                     <option value="gram" {{ old('satuan_berat', 'gram') == 'gram' ? 'selected' : '' }}>
                                         Gram
                                     </option>
@@ -340,20 +335,24 @@
                                         Mg
                                     </option>
                                 </select>
+                                @error('satuan_berat')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                             </div>
+
                         </div>
                     </div>
 
                     {{-- TOMBOL --}}
-                    <div class="mt-8 flex justify-end gap-3 border-t border-[#EDE2D8] pt-6">
+                    <div class="flex items-center justify-end gap-3 border-t border-[#EDE2D8] pt-6">
 
                         <a href="{{ route('produk.index') }}"
-                           class="rounded-lg border border-[#E8D5C4] px-5 py-2.5 text-sm font-medium text-[#765746] hover:bg-[#FAF5EF]">
+                           class="inline-flex items-center gap-2 rounded-xl border border-[#E8D5C4] bg-white px-5 py-3 text-xs font-semibold text-[#765746] transition hover:bg-[#FAF5EF]">
                             Batal
                         </a>
 
                         <button type="submit"
-                                class="rounded-lg bg-[#8B6B56] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#765746]">
+                            class="inline-flex items-center gap-2 rounded-xl bg-[#8B6B56] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#765746]">
                             Simpan Produk
                         </button>
 
@@ -362,86 +361,25 @@
                 </form>
             </section>
 
-            <footer class="mt-7 pb-3 text-center text-xs text-[#A18B7D]">
+            <footer class="py-8 text-center text-[11px] tracking-wide text-[#A18B7D]">
                 © 2026 STOCKIFY. All Rights Reserved.
             </footer>
 
         </div>
     </main>
 
-    {{-- SCRIPT --}}
+    {{-- SCRIPT FOTO --}}
     <script>
-        // Menampilkan nama foto
-        document.getElementById('foto').addEventListener('change', function () {
-            const namaFile = document.getElementById('nama-file-foto');
+        const inputFoto = document.getElementById('foto');
+        const namaFile = document.getElementById('nama-file-foto');
 
-            if (this.files.length > 0) {
-                namaFile.textContent = this.files[0].name;
-                namaFile.classList.remove('hidden');
-            } else {
-                namaFile.textContent = '';
-                namaFile.classList.add('hidden');
-            }
-        });
-
-        // Menambahkan ukuran
-        const daftarUkuran = document.getElementById('daftar-ukuran');
-
-        document.getElementById('tambah-ukuran').addEventListener('click', function () {
-            daftarUkuran.insertAdjacentHTML('beforeend', `
-                <div class="item-ukuran flex gap-2">
-                    <input type="text"
-                           name="ukuran[]"
-                           placeholder="Contoh: 28"
-                           class="w-full rounded-lg border border-[#E8D5C4] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#B78B72]">
-
-                    <button type="button"
-                            class="hapus-ukuran rounded-lg px-3 text-xs font-semibold text-red-500 hover:bg-red-50">
-                        Hapus
-                    </button>
-                </div>
-            `);
-        });
-
-        // Menambahkan warna
-        const daftarWarna = document.getElementById('daftar-warna');
-
-        document.getElementById('tambah-warna').addEventListener('click', function () {
-            daftarWarna.insertAdjacentHTML('beforeend', `
-                <div class="item-warna flex gap-2">
-                    <input type="text"
-                           name="warna[]"
-                           placeholder="Contoh: Merah"
-                           class="w-full rounded-lg border border-[#E8D5C4] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#B78B72]">
-
-                    <button type="button"
-                            class="hapus-warna rounded-lg px-3 text-xs font-semibold text-red-500 hover:bg-red-50">
-                        Hapus
-                    </button>
-                </div>
-            `);
-        });
-
-        // Menghapus ukuran dan warna
-        document.addEventListener('click', function (event) {
-
-            if (event.target.closest('.hapus-ukuran')) {
-                const semua = daftarUkuran.querySelectorAll('.item-ukuran');
-
-                if (semua.length > 1) {
-                    event.target.closest('.item-ukuran').remove();
-                }
-            }
-
-            if (event.target.closest('.hapus-warna')) {
-                const semua = daftarWarna.querySelectorAll('.item-warna');
-
-                if (semua.length > 1) {
-                    event.target.closest('.item-warna').remove();
-                }
-            }
-
-        });
+        if (inputFoto && namaFile) {
+            inputFoto.addEventListener('change', function () {
+                namaFile.textContent = this.files.length > 0
+                    ? 'Foto dipilih: ' + this.files[0].name
+                    : 'Belum ada foto dipilih';
+            });
+        }
     </script>
 
 </body>

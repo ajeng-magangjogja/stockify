@@ -113,12 +113,29 @@ Route::post('/produk/import-csv', [ProdukController::class, 'importCsv'])
     ->middleware(['auth', 'role:manager'])
     ->name('produk.import-csv');
 
-// Tambah, simpan, edit, update, nonaktifkan: Manager
-Route::resource('produk', ProdukController::class)
-    ->except(['index', 'show'])
-    ->middleware(['auth', 'role:manager']);
+// Tambah dan simpan produk: Manager dan Staff
+Route::get('/produk/create', [ProdukController::class, 'create'])
+    ->middleware(['auth', 'role:manager,staff'])
+    ->name('produk.create');
 
-// Lihat data barang: semua role
+Route::post('/produk', [ProdukController::class, 'store'])
+    ->middleware(['auth', 'role:manager,staff'])
+    ->name('produk.store');
+
+// Edit, update, hapus: hanya Manager
+Route::get('/produk/{produk}/edit', [ProdukController::class, 'edit'])
+    ->middleware(['auth', 'role:manager'])
+    ->name('produk.edit');
+
+Route::put('/produk/{produk}', [ProdukController::class, 'update'])
+    ->middleware(['auth', 'role:manager'])
+    ->name('produk.update');
+
+Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])
+    ->middleware(['auth', 'role:manager'])
+    ->name('produk.destroy');
+
+// Lihat produk: semua role
 Route::resource('produk', ProdukController::class)
     ->only(['index', 'show'])
     ->middleware(['auth', 'role:admin,manager,staff']);

@@ -6,11 +6,6 @@
 <div class="mx-auto max-w-2xl">
 
     <div class="mb-6">
-        <a href="{{ route('atribut-produk.show', $berat->produk_id) }}"
-           class="text-sm font-medium text-[#765746] hover:text-[#A47B65]">
-            ← Kembali ke Atribut Produk
-        </a>
-
         <h1 class="mt-3 text-2xl font-semibold text-[#5F493D]">
             Edit Berat Produk
         </h1>
@@ -98,17 +93,19 @@
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
+            <div class="mt-8 flex justify-end gap-3 border-t border-[#F0E7E0] pt-5"
+                style="display: flex !important; visibility: visible !important; opacity: 1 !important;">
 
-            <div class="flex justify-end gap-3 border-t border-[#F0E7E0] pt-5">
-                <a href="{{ route('atribut-produk.show', $berat->produk_id) }}"
-                   class="rounded-lg border border-[#DCCBBE] px-5 py-2.5 text-sm font-medium text-[#765746] hover:bg-[#FAF5EF]">
+                <a href="{{ route('atribut-produk.show', $berat->produk->id) }}"
+                style="display: inline-block; background: white; color: #765746; padding: 10px 20px; border: 1px solid #DCCBBE; border-radius: 8px;">
                     Kembali
                 </a>
 
                 <button type="submit"
-                        class="rounded-lg bg-[#765746] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#5F493D]">
+                        style="display: inline-block !important; visibility: visible !important; opacity: 1 !important; background: #765746; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer;">
                     Simpan Perubahan
                 </button>
+
             </div>
         </form>
     </div>

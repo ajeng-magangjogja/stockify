@@ -117,15 +117,35 @@
                         </tbody>
                     </table>
                 </div>
-
-                {{-- PAGINATION --}}
+               {{-- PAGINATION --}}
                 @if($auditLogs->hasPages())
-                    <div class="mt-5">
-                        {{ $auditLogs->links() }}
+                    <div class="mt-5 flex items-center justify-between">
+
+                        @if ($auditLogs->onFirstPage())
+                            <span class="cursor-not-allowed rounded-lg border border-[#EDE2D8] bg-[#F3E9DF] px-5 py-2.5 text-xs font-semibold text-[#A18B7D] opacity-60">
+                                « Previous
+                            </span>
+                        @else
+                            <a href="{{ $auditLogs->previousPageUrl() }}"
+                            class="rounded-lg border border-[#E2D2C3] bg-[#F3E9DF] px-5 py-2.5 text-xs font-semibold text-[#765746] transition hover:bg-[#E6D5C5]">
+                                « Previous
+                            </a>
+                        @endif
+
+                        @if ($auditLogs->hasMorePages())
+                            <a href="{{ $auditLogs->nextPageUrl() }}"
+                            class="rounded-lg border border-[#E2D2C3] bg-[#F3E9DF] px-5 py-2.5 text-xs font-semibold text-[#765746] transition hover:bg-[#E6D5C5]">
+                                Next »
+                            </a>
+                        @else
+                            <span class="cursor-not-allowed rounded-lg border border-[#EDE2D8] bg-[#F3E9DF] px-5 py-2.5 text-xs font-semibold text-[#A18B7D] opacity-60">
+                                Next »
+                            </span>
+                        @endif
+
                     </div>
                 @endif
 
-            </div>
 
             {{-- FOOTER --}}
             <footer class="py-6 text-center text-[11px] text-[#A18B7D]">

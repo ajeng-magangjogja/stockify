@@ -162,19 +162,21 @@
                         </div>
 
                         @if($auditLogs->hasPages())
-                            <div class="mt-3 overflow-x-auto border-t border-[#EDE2D8] pt-3 text-xs
-                                [&_nav_a]:!bg-[#8B6B56]
-                                [&_nav_a]:!text-white
-                                [&_nav_a]:!border-[#8B6B56]
-                                [&_nav_a:hover]:!bg-[#765746]
-                                [&_nav_span]:!bg-[#FAF5EF]
-                                [&_nav_span]:!text-[#765746]
-                                [&_nav_span]:!border-[#EDE2D8]
-                                [&_nav_span[aria-current=page]]:!bg-[#F3E9DF]
-                                [&_nav_span[aria-current=page]]:!text-[#765746]">
-                                {{ $auditLogs->withQueryString()->links() }}
-                            </div>
-                        @endif
+                        <div class="mt-4 flex items-center justify-between border-t border-[#EDE2D8] pt-4">
+                            @if ($auditLogs->onFirstPage())
+                                <span style="background-color: #F3E9DF; color: #A18B7D; border: 1px solid #EDE2D8; opacity: 0.6;" class="cursor-not-allowed rounded-lg px-4 py-2 text-[11px] font-semibold">&laquo; Previous</span>
+                            @else
+                                <a href="{{ $auditLogs->withQueryString()->previousPageUrl() }}" style="background-color: #F3E9DF; color: #765746; border: 1px solid #E2D2C3;" class="rounded-lg px-4 py-2 text-[11px] font-semibold transition hover:opacity-80">&laquo; Previous</a>
+                            @endif
+
+                            @if ($auditLogs->hasMorePages())
+                                <a href="{{ $auditLogs->withQueryString()->nextPageUrl() }}" style="background-color: #F3E9DF; color: #765746; border: 1px solid #E2D2C3;" class="rounded-lg px-4 py-2 text-[11px] font-semibold transition hover:opacity-80">Next &raquo;</a>
+                            @else
+                                <span style="background-color: #F3E9DF; color: #A18B7D; border: 1px solid #EDE2D8; opacity: 0.6;" class="cursor-not-allowed rounded-lg px-4 py-2 text-[11px] font-semibold">Next &raquo;</span>
+                            @endif
+                        </div>
+                    @endif
+
                     </div>
                 </section>
             @endif

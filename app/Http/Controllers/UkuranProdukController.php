@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Produk;
 use App\Models\UkuranProduk;
 use App\Services\ProdukVariantGenerator;
+use App\Services\AtributProdukSyncService;
 use Illuminate\Http\Request;
 
 class UkuranProdukController extends Controller
@@ -17,10 +18,9 @@ class UkuranProdukController extends Controller
     public function store(
         Request $request,
         Produk $produk,
-        ProdukVariantGenerator $variantGenerator
-    )
-
-    {
+        ProdukVariantGenerator $variantGenerator,
+        AtributProdukSyncService $syncService
+    ) {
         $validated = $request->validate([
             'nama_ukuran' => 'required|string|max:100',
             'nilai_ukuran' => 'required|string|max:100',
@@ -32,8 +32,10 @@ class UkuranProdukController extends Controller
 
         UkuranProduk::create($validated);
 
-        // Buat kombinasi varian otomatis
         $variantGenerator->generate($produk);
+
+        // Sinkronisasi ke tabel atribut_produks
+        $syncService->sync($produk);
 
         return redirect()
             ->route('atribut-produk.show', $produk->id)
@@ -47,8 +49,11 @@ class UkuranProdukController extends Controller
         return view('atribut-produk.ukuran.edit', compact('ukuran'));
     }
 
-    public function update(Request $request, UkuranProduk $ukuran)
-    {
+    public function update(
+        Request $request,
+        UkuranProduk $ukuran,
+        AtributProdukSyncService $syncService
+    ) {
         $validated = $request->validate([
             'nama_ukuran' => 'required|string|max:100',
             'nilai_ukuran' => 'required|string|max:100',
@@ -58,16 +63,23 @@ class UkuranProdukController extends Controller
 
         $ukuran->update($validated);
 
+        $syncService->sync($ukuran->produk);
+
         return redirect()
             ->route('atribut-produk.show', $ukuran->produk_id)
             ->with('success', 'Ukuran produk berhasil diperbarui.');
     }
 
-    public function destroy(UkuranProduk $ukuran)
-    {
+    public function destroy(
+        UkuranProduk $ukuran,
+        AtributProdukSyncService $syncService
+    ) {
         $produkId = $ukuran->produk_id;
+        $produk = $ukuran->produk;
 
         $ukuran->delete();
+
+        $syncService->sync($produk);
 
         return redirect()
             ->route('atribut-produk.show', $produkId)

@@ -78,20 +78,19 @@
             </div>
 
             {{-- TOMBOL --}}
-            <div class="flex flex-wrap justify-end gap-2 border-t border-[#F3E6EB] pt-4">
-                <a
-                    href="{{ route('atribut-produk.show', $produk->id) }}"
-                    class="rounded-lg border border-[#EAD5DE] px-4 py-2 text-xs font-medium text-[#9B7183] transition hover:bg-[#FFF4F8]"
-                >
+            <div class="mt-8 flex justify-end gap-3 border-t border-[#F0E7E0] pt-5"
+                style="display: flex !important; visibility: visible !important; opacity: 1 !important;">
+
+                <a href="{{ route('atribut-produk.show', $produk->id) }}"
+                style="display: inline-block; background: white; color: #765746; padding: 10px 20px; border: 1px solid #DCCBBE; border-radius: 8px;">
                     Kembali
                 </a>
 
-                <button
-                    type="submit"
-                    class="rounded-lg bg-[#C97898] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#B96586]"
-                >
+                <button type="submit"
+                        style="display: inline-block !important; visibility: visible !important; opacity: 1 !important; background: #765746; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer;">
                     Simpan Warna
                 </button>
+
             </div>
 
         </form>

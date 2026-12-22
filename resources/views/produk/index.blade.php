@@ -39,11 +39,11 @@
                         Daftar Produk
                     </h2>
                     <p class="mt-1 text-xs text-[#A18B7D]">
-                        Informasi produk beserta seluruh varian yang tersedia.
+                        Informasi produk yang tersedia di Stockify.
                     </p>
                 </div>
 
-                @if(auth()->user()->role === 'manager')
+                @if(in_array(auth()->user()->role, ['manager', 'staff']))
                     <a href="{{ route('produk.create') }}"
                        class="inline-flex items-center gap-2 rounded-xl bg-[#8B6B56] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#765746]">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"
@@ -63,13 +63,6 @@
                 @if(session('success'))
                     <div class="mb-5 rounded-xl border border-[#D9E8D9] bg-[#F1F7F0] px-4 py-3 text-sm text-[#557A55]">
                         {{ session('success') }}
-                    </div>
-                @endif
-
-                {{-- PESAN ERROR --}}
-                @if(session('error'))
-                    <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                        {{ session('error') }}
                     </div>
                 @endif
 
@@ -146,7 +139,7 @@
                 {{-- TABEL PRODUK --}}
                 <div class="overflow-x-auto rounded-xl border border-[#EDE2D8]">
 
-                    <table class="w-full min-w-[1250px] text-left text-xs text-[#765F50]">
+                    <table class="w-full min-w-[1100px] text-left text-xs text-[#765F50]">
 
                         <thead class="bg-[#F3E9DF] text-[10px] font-bold uppercase tracking-wider text-[#765746]">
                             <tr>
@@ -155,11 +148,10 @@
                                 <th class="whitespace-nowrap px-4 py-4">Kode Produk</th>
                                 <th class="whitespace-nowrap px-4 py-4">Nama Produk</th>
                                 <th class="whitespace-nowrap px-4 py-4">Kategori</th>
-                                <th class="whitespace-nowrap px-4 py-4">Jumlah Varian</th>
-                                <th class="whitespace-nowrap px-4 py-4">Total Stok</th>
+                                <th class="whitespace-nowrap px-4 py-4">Stok</th>
+                                <th class="whitespace-nowrap px-4 py-4">Stok Minimum</th>
                                 <th class="whitespace-nowrap px-4 py-4">Satuan</th>
                                 <th class="whitespace-nowrap px-4 py-4">Harga Default</th>
-                                <th class="whitespace-nowrap px-4 py-4">Detail Varian</th>
                                 <th class="whitespace-nowrap px-4 py-4">Berat</th>
 
                                 @if(auth()->user()->role === 'manager')
@@ -209,17 +201,17 @@
                                         {{ $produk->kategori->nama_kategori ?? '-' }}
                                     </td>
 
-                                    {{-- JUMLAH VARIAN --}}
+                                    {{-- STOK --}}
                                     <td class="whitespace-nowrap px-4 py-4">
-                                        <span class="inline-flex rounded-lg bg-[#F3E9DF] px-2.5 py-1.5 font-semibold text-[#765746]">
-                                            {{ $produk->variants->count() }} varian
+                                        <span class="inline-flex rounded-lg bg-[#F3E9DF] px-3 py-1.5 font-bold text-[#765746]">
+                                            {{ number_format($produk->stok, 0, ',', '.') }}
                                         </span>
                                     </td>
 
-                                    {{-- TOTAL STOK --}}
+                                    {{-- STOK MINIMUM --}}
                                     <td class="whitespace-nowrap px-4 py-4">
-                                        <span class="inline-flex rounded-lg bg-[#F3E9DF] px-2.5 py-1.5 font-semibold text-[#765746]">
-                                            {{ $produk->variants->sum('stok') }}
+                                        <span class="inline-flex rounded-lg bg-[#FAF0E5] px-3 py-1.5 font-semibold text-[#A4774F]">
+                                            {{ number_format($produk->stok_minimum, 0, ',', '.') }}
                                         </span>
                                     </td>
 
@@ -228,41 +220,9 @@
                                         {{ $produk->satuan }}
                                     </td>
 
-                                    {{-- HARGA DEFAULT --}}
+                                    {{-- HARGA --}}
                                     <td class="whitespace-nowrap px-4 py-4 font-medium text-[#765746]">
                                         Rp {{ number_format($produk->harga, 0, ',', '.') }}
-                                    </td>
-
-                                    {{-- DETAIL VARIAN --}}
-                                    <td class="min-w-[230px] px-4 py-4">
-                                        @forelse($produk->variants as $varian)
-                                            <div class="mb-2 rounded-lg border border-[#EDE2D8] bg-[#FFFCF9] p-2.5 last:mb-0">
-
-                                                <p class="font-semibold text-[#765746]">
-                                                    {{ $varian->kode_varian }}
-                                                </p>
-
-                                                <p class="mt-1 text-[10px] text-[#A18B7D]">
-                                                    Ukuran: {{ $varian->ukuran ?: 'Reguler' }}
-                                                    <span class="mx-1">|</span>
-                                                    Warna: {{ $varian->warna ?: '-' }}
-                                                </p>
-
-                                                <div class="mt-1 flex flex-wrap gap-2 text-[10px]">
-                                                    <span class="rounded-md bg-[#F3E9DF] px-2 py-1 font-semibold text-[#765746]">
-                                                        Stok: {{ $varian->stok }}
-                                                    </span>
-
-                                                    <span class="rounded-md bg-[#F3E9DF] px-2 py-1 font-semibold text-[#765746]">
-                                                        Rp {{ number_format($varian->harga, 0, ',', '.') }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        @empty
-                                            <span class="text-[#A18B7D]">
-                                                Belum ada varian
-                                            </span>
-                                        @endforelse
                                     </td>
 
                                     {{-- BERAT --}}
@@ -315,7 +275,7 @@
                             @empty
 
                                 <tr>
-                                    <td colspan="{{ auth()->user()->role === 'manager' ? 12 : 11 }}"
+                                    <td colspan="{{ auth()->user()->role === 'manager' ? 11 : 10 }}"
                                         class="px-5 py-14 text-center text-sm text-[#A18B7D]">
                                         Belum ada data produk.
                                     </td>
@@ -330,7 +290,9 @@
 
                 {{-- KETERANGAN --}}
                 <div class="mt-4 text-[11px] text-[#A18B7D]">
-                    Total stok merupakan penjumlahan stok seluruh varian produk.
+                    Stok menunjukkan jumlah persediaan produk saat ini.
+                    Stok minimum merupakan batas persediaan untuk memantau stok menipis.
+                    Informasi berat menampilkan seluruh atribut berat produk yang berstatus aktif.
                     Produk yang sudah memiliki riwayat transaksi atau Stock Opname tidak dapat dihapus.
                 </div>
 

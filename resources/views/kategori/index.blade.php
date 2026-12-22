@@ -71,12 +71,6 @@
                         </div>
                     @endif
 
-                    @if(session('error'))
-                        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-                            {{ session('error') }}
-                        </div>
-                    @endif
-
                     {{-- TABEL --}}
                     <div class="overflow-x-auto rounded-lg border border-[#EDE2D8]">
 

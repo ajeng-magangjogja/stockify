@@ -24,17 +24,19 @@ class Produk extends Model
         'berat',
     ];
 
+    // Relasi kategori
     public function kategori()
     {
         return $this->belongsTo(Kategori::class);
     }
 
+    // Relasi Stock Opname
     public function stockOpnames()
     {
         return $this->hasMany(StockOpname::class, 'produk_id');
     }
 
-    // Relasi atribut lama, dipertahankan sementara
+    // Relasi atribut produk lama
     public function atributProduks()
     {
         return $this->hasMany(AtributProduk::class, 'produk_id');
@@ -58,8 +60,9 @@ class Produk extends Model
         return $this->hasMany(WarnaProduk::class, 'produk_id');
     }
 
+    // Relasi varian produk
     public function variants(): HasMany
     {
-    return $this->hasMany(ProdukVariant::class, 'produk_id');
+        return $this->hasMany(ProdukVariant::class, 'produk_id');
     }
 }

@@ -28,106 +28,48 @@ class ProdukController extends Controller
     }
 
     // Menampilkan form tambah produk
+    // Manager dan Staff
     public function create()
     {
-        $this->authorizeManager();
+        $this->authorizeManagerOrStaff();
 
         $kategoris = $this->produkService->getAllCategories();
 
         return view('produk.create', compact('kategoris'));
     }
 
-    // Menyimpan produk baru beserta seluruh kombinasi ukuran dan warna
+    // Menyimpan produk baru
+    // Manager dan Staff
     public function store(Request $request)
     {
-        $this->authorizeManager();
+        $this->authorizeManagerOrStaff();
 
         $request->validate([
             'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'ukuran' => 'nullable|array',
-            'ukuran.*' => 'nullable|string|max:100',
-            'warna' => 'nullable|array',
-            'warna.*' => 'nullable|string|max:100',
         ]);
 
-        $data = $request->except([
-            'foto',
-            'ukuran',
-            'warna',
-        ]);
+        $data = $request->except('foto');
 
-        // Pecah ukuran berdasarkan koma
-        $ukurans = collect($request->input('ukuran', []))
-            ->flatMap(function ($item) {
-                return explode(',', (string) $item);
-            })
-            ->map(fn ($item) => trim($item))
-            ->filter()
-            ->unique()
-            ->values();
-
-        // Pecah warna berdasarkan koma
-        $warnas = collect($request->input('warna', []))
-            ->flatMap(function ($item) {
-                return explode(',', (string) $item);
-            })
-            ->map(fn ($item) => trim($item))
-            ->filter()
-            ->unique()
-            ->values();
-
-        // Jika ukuran tidak diisi
-        if ($ukurans->isEmpty()) {
-            $ukurans = collect(['Reguler']);
-        }
-
-        // Jika warna tidak diisi
-        if ($warnas->isEmpty()) {
-            $warnas = collect([null]);
-        }
-
-        // Membuat seluruh kombinasi ukuran dan warna
-        $variants = [];
-        $nomor = 1;
-
-        foreach ($warnas as $warna) {
-            foreach ($ukurans as $ukuran) {
-                $variants[] = [
-                    'kode_varian' => $request->kode_produk . '-V' . $nomor,
-                    'ukuran' => $ukuran,
-                    'warna' => $warna,
-                    'stok' => 0,
-                    'harga' => $request->harga,
-                ];
-
-                $nomor++;
-            }
-        }
-
-        $data['variants'] = $variants;
-
-        // Simpan foto produk
         if ($request->hasFile('foto')) {
             $data['foto'] = $request->file('foto')
                 ->store('produk', 'public');
         }
 
-        // Simpan produk, atribut, dan varian melalui service
         $this->produkService->create($data);
 
         return redirect()
             ->route('produk.index')
-            ->with('success', 'Produk dan seluruh variannya berhasil ditambahkan.');
+            ->with('success', 'Produk berhasil ditambahkan.');
     }
 
     // Menampilkan form edit produk
+    // Hanya Manager
     public function edit(Produk $produk)
     {
         $this->authorizeManager();
 
         $produk->load([
             'kategori',
-            'variants',
             'beratProduks',
         ]);
 
@@ -136,7 +78,8 @@ class ProdukController extends Controller
         return view('produk.edit', compact('produk', 'kategoris'));
     }
 
-    // Memperbarui produk beserta variannya
+    // Memperbarui produk
+    // Hanya Manager
     public function update(Request $request, Produk $produk)
     {
         $this->authorizeManager();
@@ -156,17 +99,18 @@ class ProdukController extends Controller
 
         $this->produkService->update($produk, $data);
 
-        // Hapus foto lama setelah produk berhasil diperbarui
+        // Hapus foto lama setelah update berhasil
         if ($request->hasFile('foto') && $fotoLama) {
             Storage::disk('public')->delete($fotoLama);
         }
 
         return redirect()
             ->route('produk.index')
-            ->with('success', 'Produk dan variannya berhasil diperbarui.');
+            ->with('success', 'Produk berhasil diperbarui.');
     }
 
     // Menghapus produk secara permanen
+    // Hanya Manager
     public function destroy(Produk $produk)
     {
         $this->authorizeManager();
@@ -200,12 +144,14 @@ class ProdukController extends Controller
     }
 
     // Export data produk ke CSV
+    // Hanya Manager melalui pembatasan route
     public function exportCsv()
     {
+        $this->authorizeManager();
+
         $produks = Produk::with([
             'kategori',
             'beratProduks',
-            'variants',
         ])
             ->where('aktif', true)
             ->orderBy('nama_produk')
@@ -224,8 +170,6 @@ class ProdukController extends Controller
                 'Stok_minimum',
                 'Satuan',
                 'Harga',
-                'Ukuran',
-                'Warna',
                 'Berat',
                 'Satuan_Berat',
             ]);
@@ -238,12 +182,10 @@ class ProdukController extends Controller
                     $produk->kode_produk,
                     $produk->nama_produk,
                     $produk->kategori_id,
-                    $produk->variants->sum('stok'),
+                    $produk->stok,
                     $produk->stok_minimum,
                     $produk->satuan,
                     $produk->harga,
-                    $produk->ukuran,
-                    $produk->warna,
                     $beratAktif ? $beratAktif->nilai_berat : '',
                     $beratAktif ? $beratAktif->satuan : '',
                 ]);
@@ -254,6 +196,7 @@ class ProdukController extends Controller
     }
 
     // Import data produk dari CSV
+    // Hanya Manager
     public function importCsv(Request $request)
     {
         $this->authorizeManager();
@@ -320,7 +263,10 @@ class ProdukController extends Controller
 
                     return redirect()
                         ->route('produk.index')
-                        ->with('error', "Kolom {$kolom} tidak ditemukan dalam CSV.");
+                        ->with(
+                            'error',
+                            "Kolom {$kolom} tidak ditemukan dalam CSV."
+                        );
                 }
             }
 
@@ -348,48 +294,30 @@ class ProdukController extends Controller
                     $data,
                     &$jumlahBerhasil
                 ) {
-                    $kodeProduk = trim($data['kode_produk']);
+                    $nilaiBerat = trim($data['berat'] ?? '');
+                    $satuanBerat = strtolower(
+                        trim($data['satuan_berat'] ?? '')
+                    );
 
-                    $stok = max(0, (int) ($data['stok'] ?? 0));
-                    $harga = max(0, (float) ($data['harga'] ?? 0));
-
-                    $produk = $this->produkService->create([
-                        'kode_produk' => $kodeProduk,
+                    $produkData = [
+                        'kode_produk' => trim($data['kode_produk']),
                         'nama_produk' => trim($data['nama_produk']),
                         'kategori_id' => trim($data['kategori_id']),
+                        'stok' => max(0, (int) ($data['stok'] ?? 0)),
                         'stok_minimum' => max(
                             0,
                             (int) ($data['stok_minimum'] ?? 0)
                         ),
                         'satuan' => trim($data['satuan'] ?? 'pcs'),
-                        'harga' => $harga,
-                        'ukuran' => $data['ukuran'] ?? null,
-                        'warna' => $data['warna'] ?? null,
-
-                        'variants' => [
-                            [
-                                'kode_varian' => $kodeProduk . '-V1',
-                                'ukuran' => $data['ukuran'] ?? 'Reguler',
-                                'warna' => $data['warna'] ?? null,
-                                'stok' => $stok,
-                                'harga' => $harga,
-                            ],
-                        ],
-                    ]);
-
-                    $nilaiBerat = trim($data['berat'] ?? '');
-
-                    $satuanBerat = strtolower(
-                        trim($data['satuan_berat'] ?? '')
-                    );
+                        'harga' => max(0, (float) ($data['harga'] ?? 0)),
+                    ];
 
                     if ($nilaiBerat !== '' && $satuanBerat !== '') {
-                        $produk->beratProduks()->create([
-                            'nilai_berat' => $nilaiBerat,
-                            'satuan' => $satuanBerat,
-                            'aktif' => true,
-                        ]);
+                        $produkData['berat'] = $nilaiBerat;
+                        $produkData['satuan_berat'] = $satuanBerat;
                     }
+
+                    $this->produkService->create($produkData);
 
                     $jumlahBerhasil++;
                 });
@@ -422,7 +350,19 @@ class ProdukController extends Controller
     private function authorizeManager()
     {
         abort_unless(
-            auth()->check() && auth()->user()->role === 'manager',
+            auth()->check() &&
+            auth()->user()->role === 'manager',
+            403,
+            'Anda tidak memiliki akses untuk melakukan tindakan ini.'
+        );
+    }
+
+    // Memastikan Manager dan Staff dapat menambahkan produk
+    private function authorizeManagerOrStaff()
+    {
+        abort_unless(
+            auth()->check() &&
+            in_array(auth()->user()->role, ['manager', 'staff']),
             403,
             'Anda tidak memiliki akses untuk melakukan tindakan ini.'
         );

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Produk;
 use App\Models\BeratProduk;
+use App\Services\AtributProdukSyncService;
 use Illuminate\Http\Request;
 
 class BeratProdukController extends Controller
@@ -13,8 +14,11 @@ class BeratProdukController extends Controller
         return view('atribut-produk.berat.create', compact('produk'));
     }
 
-    public function store(Request $request, Produk $produk)
-    {
+    public function store(
+        Request $request,
+        Produk $produk,
+        AtributProdukSyncService $syncService
+    ) {
         $validated = $request->validate([
             'nilai_berat' => 'required|numeric|gt:0',
             'satuan' => 'required|in:gram,kg',
@@ -24,6 +28,9 @@ class BeratProdukController extends Controller
         $validated['aktif'] = true;
 
         BeratProduk::create($validated);
+
+        // Sinkronisasi ke tabel atribut_produks
+        $syncService->sync($produk);
 
         return redirect()
             ->route('atribut-produk.show', $produk->id)
@@ -37,8 +44,11 @@ class BeratProdukController extends Controller
         return view('atribut-produk.berat.edit', compact('berat'));
     }
 
-    public function update(Request $request, BeratProduk $berat)
-    {
+    public function update(
+        Request $request,
+        BeratProduk $berat,
+        AtributProdukSyncService $syncService
+    ) {
         $validated = $request->validate([
             'nilai_berat' => 'required|numeric|gt:0',
             'satuan' => 'required|in:gram,kg',
@@ -47,16 +57,23 @@ class BeratProdukController extends Controller
 
         $berat->update($validated);
 
+        $syncService->sync($berat->produk);
+
         return redirect()
             ->route('atribut-produk.show', $berat->produk_id)
             ->with('success', 'Berat produk berhasil diperbarui.');
     }
 
-    public function destroy(BeratProduk $berat)
-    {
+    public function destroy(
+        BeratProduk $berat,
+        AtributProdukSyncService $syncService
+    ) {
         $produkId = $berat->produk_id;
+        $produk = $berat->produk;
 
         $berat->delete();
+
+        $syncService->sync($produk);
 
         return redirect()
             ->route('atribut-produk.show', $produkId)

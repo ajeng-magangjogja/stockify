@@ -65,12 +65,6 @@
                     </div>
                 @endif
 
-                @if(session('error'))
-                    <div class="mx-5 mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-[11px] text-red-700" role="alert">
-                        {{ session('error') }}
-                    </div>
-                @endif
-
                 <div class="p-5">
                     <div class="overflow-x-auto rounded-lg border border-[#EDE2D8]">
                         <table class="w-full min-w-[1050px] text-left text-[11px] text-[#765F50]">

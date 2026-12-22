@@ -65,18 +65,6 @@
                     </div>
                 @endif
 
-                @if(session('error'))
-                    <div class="mx-5 mt-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-[11px] text-red-700" role="alert">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"/>
-                            <path d="M12 8v4m0 4h.01"/>
-                        </svg>
-                        {{ session('error') }}
-                    </div>
-                @endif
-
                 <div class="p-5">
                     <div class="overflow-x-auto rounded-lg border border-[#EDE2D8]">
                         <table class="w-full min-w-[950px] text-left text-[11px] text-[#765F50]">

@@ -59,4 +59,10 @@
             color: #765746;
         }
     </style>
+        <script>
+        setTimeout(() => {
+            const alertBox = document.getElementById('aksesAlert');
+            if (alertBox) alertBox.remove();
+        }, 4000);
+    </script>
 @endif

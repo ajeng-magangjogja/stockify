@@ -106,11 +106,8 @@
     </div>
 
     {{-- MANAJEMEN PENGGUNA --}}
-    <a href="{{ auth()->user()->role === 'admin' ? route('user.index') : '#' }}"
-       @if(auth()->user()->role !== 'admin')
-           onclick="event.preventDefault(); alert('Maaf, halaman Manajemen Pengguna hanya dapat diakses oleh Admin.');"
-       @endif
-       class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#765746] {{ request()->routeIs('user.*', 'users.*') ? 'translate-x-[3px] bg-white text-[#765746]' : 'text-white' }}">
+    <a href="{{ route('user.index') }}"
+    class="mb-1.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition hover:translate-x-[3px] hover:bg-white hover:text-[#765746] {{ request()->routeIs('user.*', 'users.*') ? 'translate-x-[3px] bg-white text-[#765746]' : 'text-white' }}">
 
         <i data-lucide="users" class="h-[18px] w-[18px] shrink-0"></i>
         <span>Manajemen Pengguna</span>
@@ -119,6 +116,7 @@
             <i data-lucide="lock" class="ml-auto h-3.5 w-3.5 shrink-0 text-[#E8D5C4]"></i>
         @endif
     </a>
+
 
     {{-- LOGOUT --}}
     <form action="{{ route('logout') }}" method="POST" class="mt-auto w-full pt-4">
