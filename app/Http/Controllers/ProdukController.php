@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Produk;
 use App\Models\Transaksi;
 use App\Models\StockOpname;
+use App\Models\UkuranProduk;
+use App\Models\WarnaProduk;
+use App\Models\BeratProduk;
 use App\Services\ProdukService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProdukController extends Controller
 {
@@ -19,27 +23,104 @@ class ProdukController extends Controller
         $this->produkService = $produkService;
     }
 
-    // Menampilkan daftar produk
+    // Menampilkan Produk Utama atau Atribut Produk
     public function index()
     {
+        $tab = request()->query('tab', 'utama');
+
+        // TAB ATRIBUT PRODUK
+        if ($tab === 'atribut') {
+
+            $ukuran = UkuranProduk::with('produk')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'produk' => $item->produk->nama_produk ?? '-',
+                        'kode_produk' => $item->produk->kode_produk ?? '-',
+                        'jenis' => 'Ukuran',
+                        'nama_atribut' => $item->nama_ukuran,
+                        'nilai' => $item->nilai_ukuran . ' ' . ($item->satuan ?? ''),
+                        'aktif' => $item->aktif,
+                    ];
+                });
+
+            $warna = WarnaProduk::with('produk')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'produk' => $item->produk->nama_produk ?? '-',
+                        'kode_produk' => $item->produk->kode_produk ?? '-',
+                        'jenis' => 'Warna',
+                        'nama_atribut' => $item->nama_warna,
+                        'nilai' => $item->kode_warna ?? '-',
+                        'aktif' => $item->aktif,
+                    ];
+                });
+
+            $berat = BeratProduk::with('produk')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'produk' => $item->produk->nama_produk ?? '-',
+                        'kode_produk' => $item->produk->kode_produk ?? '-',
+                        'jenis' => 'Berat',
+                        'nama_atribut' => 'Berat',
+                        'nilai' => $item->nilai_berat . ' ' . ($item->satuan ?? ''),
+                        'aktif' => $item->aktif,
+                    ];
+                });
+
+            $semuaAtribut = $ukuran
+                ->merge($warna)
+                ->merge($berat)
+                ->sortBy([
+                    ['produk', 'asc'],
+                    ['jenis', 'asc'],
+                ])
+                ->values();
+
+            $perPage = 10;
+            $halaman = LengthAwarePaginator::resolveCurrentPage();
+
+            $atributs = new LengthAwarePaginator(
+                $semuaAtribut->forPage($halaman, $perPage),
+                $semuaAtribut->count(),
+                $perPage,
+                $halaman,
+                [
+                    'path' => request()->url(),
+                    'query' => request()->query(),
+                ]
+            );
+
+            $totalProduk = Produk::count();
+            $totalAtribut = $semuaAtribut->count();
+
+            return view('produk.produk.index', compact(
+                'tab',
+                'atributs',
+                'totalProduk',
+                'totalAtribut'
+            ));
+        }
+
+        // TAB PRODUK UTAMA
         $produks = $this->produkService->getAllActive();
 
-        return view('produk.index', compact('produks'));
+        return view('produk.produk.index', compact('produks', 'tab'));
     }
 
     // Menampilkan form tambah produk
-    // Manager dan Staff
     public function create()
     {
         $this->authorizeManagerOrStaff();
 
         $kategoris = $this->produkService->getAllCategories();
 
-        return view('produk.create', compact('kategoris'));
+        return view('produk.produk.create', compact('kategoris'));
     }
 
     // Menyimpan produk baru
-    // Manager dan Staff
     public function store(Request $request)
     {
         $this->authorizeManagerOrStaff();
@@ -63,7 +144,6 @@ class ProdukController extends Controller
     }
 
     // Menampilkan form edit produk
-    // Hanya Manager
     public function edit(Produk $produk)
     {
         $this->authorizeManager();
@@ -75,11 +155,10 @@ class ProdukController extends Controller
 
         $kategoris = $this->produkService->getAllCategories();
 
-        return view('produk.edit', compact('produk', 'kategoris'));
+        return view('produk.produk.edit', compact('produk', 'kategoris'));
     }
 
     // Memperbarui produk
-    // Hanya Manager
     public function update(Request $request, Produk $produk)
     {
         $this->authorizeManager();
@@ -99,7 +178,6 @@ class ProdukController extends Controller
 
         $this->produkService->update($produk, $data);
 
-        // Hapus foto lama setelah update berhasil
         if ($request->hasFile('foto') && $fotoLama) {
             Storage::disk('public')->delete($fotoLama);
         }
@@ -109,8 +187,7 @@ class ProdukController extends Controller
             ->with('success', 'Produk berhasil diperbarui.');
     }
 
-    // Menghapus produk secara permanen
-    // Hanya Manager
+    // Menghapus produk
     public function destroy(Produk $produk)
     {
         $this->authorizeManager();
@@ -144,7 +221,6 @@ class ProdukController extends Controller
     }
 
     // Export data produk ke CSV
-    // Hanya Manager melalui pembatasan route
     public function exportCsv()
     {
         $this->authorizeManager();
@@ -172,11 +248,16 @@ class ProdukController extends Controller
                 'Harga',
                 'Berat',
                 'Satuan_Berat',
+                'Foto',
             ]);
 
             foreach ($produks as $produk) {
                 $beratAktif = $produk->beratProduks
                     ->firstWhere('aktif', true);
+
+                $fotoUrl = $produk->foto
+                    ? Storage::disk('public')->url($produk->foto)
+                    : '';
 
                 fputcsv($file, [
                     $produk->kode_produk,
@@ -188,6 +269,7 @@ class ProdukController extends Controller
                     $produk->harga,
                     $beratAktif ? $beratAktif->nilai_berat : '',
                     $beratAktif ? $beratAktif->satuan : '',
+                    $fotoUrl,
                 ]);
             }
 
@@ -196,7 +278,6 @@ class ProdukController extends Controller
     }
 
     // Import data produk dari CSV
-    // Hanya Manager
     public function importCsv(Request $request)
     {
         $this->authorizeManager();
@@ -346,7 +427,7 @@ class ProdukController extends Controller
         }
     }
 
-    // Memastikan hanya Manager yang dapat mengelola produk
+    // Hanya Manager
     private function authorizeManager()
     {
         abort_unless(
@@ -357,7 +438,7 @@ class ProdukController extends Controller
         );
     }
 
-    // Memastikan Manager dan Staff dapat menambahkan produk
+    // Manager dan Staff
     private function authorizeManagerOrStaff()
     {
         abort_unless(

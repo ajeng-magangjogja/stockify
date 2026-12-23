@@ -17,8 +17,8 @@ use App\Http\Controllers\AccountSwitchController;
 use App\Http\Controllers\AtributProdukController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\UkuranProdukController;
-use App\Http\Controllers\BeratProdukController;
 use App\Http\Controllers\WarnaProdukController;
+use App\Http\Controllers\BeratProdukController;
 
 
 // ======================================
@@ -105,7 +105,19 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 
 // ======================================
-// DATA PRODUK
+// HALAMAN DATA PRODUK
+// ======================================
+// Hanya Manager
+
+Route::get('/data-produk', function () {
+    return redirect()->route('produk.index');
+})
+    ->middleware(['auth', 'role:manager'])
+    ->name('data-produk.index');
+
+
+// ======================================
+// DATA PRODUK - PRODUK UTAMA
 // ======================================
 
 // Import CSV: hanya Manager
@@ -113,16 +125,16 @@ Route::post('/produk/import-csv', [ProdukController::class, 'importCsv'])
     ->middleware(['auth', 'role:manager'])
     ->name('produk.import-csv');
 
-// Tambah dan simpan produk: Manager dan Staff
+// Tambah produk: hanya Manager
 Route::get('/produk/create', [ProdukController::class, 'create'])
-    ->middleware(['auth', 'role:manager,staff'])
+    ->middleware(['auth', 'role:manager'])
     ->name('produk.create');
 
 Route::post('/produk', [ProdukController::class, 'store'])
-    ->middleware(['auth', 'role:manager,staff'])
+    ->middleware(['auth', 'role:manager'])
     ->name('produk.store');
 
-// Edit, update, hapus: hanya Manager
+// Edit produk: hanya Manager
 Route::get('/produk/{produk}/edit', [ProdukController::class, 'edit'])
     ->middleware(['auth', 'role:manager'])
     ->name('produk.edit');
@@ -135,7 +147,7 @@ Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])
     ->middleware(['auth', 'role:manager'])
     ->name('produk.destroy');
 
-// Lihat produk: semua role
+// Daftar dan detail produk: Admin dan Manager
 Route::resource('produk', ProdukController::class)
     ->only(['index', 'show'])
     ->middleware(['auth', 'role:admin,manager,staff']);
@@ -147,12 +159,10 @@ Route::resource('produk', ProdukController::class)
 
 Route::middleware('auth')->group(function () {
 
-    // Admin dan Manager boleh melihat
     Route::get('/kategori', [KategoriController::class, 'index'])
         ->middleware('role:admin,manager')
         ->name('kategori.index');
 
-    // Hanya Admin boleh mengelola
     Route::resource('kategori', KategoriController::class)
         ->except(['index'])
         ->middleware('role:admin');
@@ -166,12 +176,10 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth')->group(function () {
 
-    // Admin dan Manager boleh melihat
     Route::get('/supplier', [SupplierController::class, 'index'])
         ->middleware('role:admin,manager')
         ->name('supplier.index');
 
-    // Hanya Admin boleh mengelola
     Route::resource('supplier', SupplierController::class)
         ->except(['index'])
         ->middleware('role:admin');
@@ -185,7 +193,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth')->group(function () {
 
-    // Semua role boleh melihat transaksi
+    // Semua role boleh melihat
     Route::get('/transaksi', [TransaksiController::class, 'index'])
         ->middleware('role:admin,manager,staff')
         ->name('transaksi.index');
@@ -215,6 +223,7 @@ Route::middleware('auth')->group(function () {
 // ======================================
 // MODUL LAPORAN
 // ======================================
+
 Route::middleware(['auth', 'role:admin,manager'])->group(function () {
 
     Route::get('/laporan', [LaporanController::class, 'index'])
@@ -225,16 +234,19 @@ Route::middleware(['auth', 'role:admin,manager'])->group(function () {
 
     Route::get('/laporan/export-produk', [LaporanController::class, 'exportCsv'])
         ->name('laporan.export-produk');
+
 });
 
 
 // ======================================
 // AUDIT LOG
 // ======================================
+
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/audit-log', [AuditLogController::class, 'index'])
         ->name('audit-log.index');
+
 });
 
 
@@ -244,7 +256,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 Route::middleware('auth')->group(function () {
 
-    // Semua role boleh melihat
     Route::get('/stock-opname', [StockOpnameController::class, 'index'])
         ->middleware('role:admin,manager,staff')
         ->name('stock-opname.index');
@@ -294,72 +305,92 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 // ATRIBUT PRODUK
 // ======================================
 
-Route::middleware('auth')->group(function () {
+// Admin dan Manager boleh melihat serta export
+Route::middleware(['auth', 'role:admin,manager'])->group(function () {
 
-    // Admin dan Manager boleh melihat daftar produk
+    // Daftar produk untuk melihat atribut
     Route::get('/atribut-produk', [AtributProdukController::class, 'index'])
-        ->middleware('role:admin,manager')
         ->name('atribut-produk.index');
 
-    // Admin dan Manager boleh melihat detail atribut
-    Route::get('/atribut-produk/produk/{produk}', [AtributProdukController::class, 'show'])
-        ->middleware('role:admin,manager')
+    // Export atribut
+    Route::get('/atribut-produk/export', [AtributProdukController::class, 'export'])
+        ->name('atribut-produk.export');
+
+    // Detail atribut produk
+    Route::get('/atribut-produk/{produk}', [AtributProdukController::class, 'show'])
         ->name('atribut-produk.show');
 
-    // Hanya Admin boleh mengelola ukuran, berat, dan warna
-    Route::middleware('role:admin')->group(function () {
-
-        // UKURAN PRODUK
-        Route::get('/produk/{produk}/ukuran/create', [UkuranProdukController::class, 'create'])
-            ->name('ukuran-produk.create');
-
-        Route::post('/produk/{produk}/ukuran', [UkuranProdukController::class, 'store'])
-            ->name('ukuran-produk.store');
-
-        Route::get('/ukuran-produk/{ukuran}/edit', [UkuranProdukController::class, 'edit'])
-            ->name('ukuran-produk.edit');
-
-        Route::put('/ukuran-produk/{ukuran}', [UkuranProdukController::class, 'update'])
-            ->name('ukuran-produk.update');
-
-        Route::delete('/ukuran-produk/{ukuran}', [UkuranProdukController::class, 'destroy'])
-            ->name('ukuran-produk.destroy');
+});
 
 
-        // BERAT PRODUK
-        Route::get('/produk/{produk}/berat/create', [BeratProdukController::class, 'create'])
-            ->name('berat-produk.create');
+// ======================================
+// KELOLA ATRIBUT PRODUK
+// ======================================
+// Hanya Admin yang boleh tambah, edit, dan hapus.
+// Manager hanya bisa melihat.
 
-        Route::post('/produk/{produk}/berat', [BeratProdukController::class, 'store'])
-            ->name('berat-produk.store');
+// ---------- UKURAN PRODUK ----------
 
-        Route::get('/berat-produk/{berat}/edit', [BeratProdukController::class, 'edit'])
-            ->name('berat-produk.edit');
+Route::middleware(['auth', 'role:admin'])->group(function () {
 
-        Route::put('/berat-produk/{berat}', [BeratProdukController::class, 'update'])
-            ->name('berat-produk.update');
+    Route::get('/produk/{produk}/ukuran/create', [UkuranProdukController::class, 'create'])
+        ->name('ukuran-produk.create');
 
-        Route::delete('/berat-produk/{berat}', [BeratProdukController::class, 'destroy'])
-            ->name('berat-produk.destroy');
+    Route::post('/produk/{produk}/ukuran', [UkuranProdukController::class, 'store'])
+        ->name('ukuran-produk.store');
+
+    Route::get('/ukuran-produk/{ukuran}/edit', [UkuranProdukController::class, 'edit'])
+        ->name('ukuran-produk.edit');
+
+    Route::put('/ukuran-produk/{ukuran}', [UkuranProdukController::class, 'update'])
+        ->name('ukuran-produk.update');
+
+    Route::delete('/ukuran-produk/{ukuran}', [UkuranProdukController::class, 'destroy'])
+        ->name('ukuran-produk.destroy');
+
+});
 
 
-        // WARNA PRODUK
-        Route::get('/produk/{produk}/warna/create', [WarnaProdukController::class, 'create'])
-            ->name('warna-produk.create');
+// ---------- WARNA PRODUK ----------
 
-        Route::post('/produk/{produk}/warna', [WarnaProdukController::class, 'store'])
-            ->name('warna-produk.store');
+Route::middleware(['auth', 'role:admin'])->group(function () {
 
-        Route::get('/warna-produk/{warna}/edit', [WarnaProdukController::class, 'edit'])
-            ->name('warna-produk.edit');
+    Route::get('/produk/{produk}/warna/create', [WarnaProdukController::class, 'create'])
+        ->name('warna-produk.create');
 
-        Route::put('/warna-produk/{warna}', [WarnaProdukController::class, 'update'])
-            ->name('warna-produk.update');
+    Route::post('/produk/{produk}/warna', [WarnaProdukController::class, 'store'])
+        ->name('warna-produk.store');
 
-        Route::delete('/warna-produk/{warna}', [WarnaProdukController::class, 'destroy'])
-            ->name('warna-produk.destroy');
+    Route::get('/warna-produk/{warna}/edit', [WarnaProdukController::class, 'edit'])
+        ->name('warna-produk.edit');
 
-    });
+    Route::put('/warna-produk/{warna}', [WarnaProdukController::class, 'update'])
+        ->name('warna-produk.update');
+
+    Route::delete('/warna-produk/{warna}', [WarnaProdukController::class, 'destroy'])
+        ->name('warna-produk.destroy');
+
+});
+
+
+// ---------- BERAT PRODUK ----------
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::get('/produk/{produk}/berat/create', [BeratProdukController::class, 'create'])
+        ->name('berat-produk.create');
+
+    Route::post('/produk/{produk}/berat', [BeratProdukController::class, 'store'])
+        ->name('berat-produk.store');
+
+    Route::get('/berat-produk/{berat}/edit', [BeratProdukController::class, 'edit'])
+        ->name('berat-produk.edit');
+
+    Route::put('/berat-produk/{berat}', [BeratProdukController::class, 'update'])
+        ->name('berat-produk.update');
+
+    Route::delete('/berat-produk/{berat}', [BeratProdukController::class, 'destroy'])
+        ->name('berat-produk.destroy');
 
 });
 

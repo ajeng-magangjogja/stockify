@@ -24,7 +24,6 @@
                 </p>
             </div>
 
-            @include('partials.user-dropdown')
         </header>
 
         <section class="mx-auto max-w-3xl rounded-2xl border border-[#EDE2D8] bg-white p-5 shadow-sm md:p-7">
